@@ -1,17 +1,23 @@
 //! JSON-RPC 2.0 endpoint route functions.
 
 //---------------------------------------------------------------------------------------------------- Import
+use std::convert::Infallible;
+
 use axum::{
-    body::Bytes,
+    body::{Body, Bytes},
     extract::{FromRequest, Request, State},
     http::{header::CONTENT_TYPE, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
-    Json,
 };
+use futures::stream::{self, StreamExt};
 use serde::Deserialize;
+use serde_json::value::RawValue;
 use tower::ServiceExt;
 
-use cuprate_json_rpc::{error::ErrorObject, Id, Response as JsonRpcResponse, Version};
+use cuprate_json_rpc::{
+    error::{ErrorCode, ErrorObject},
+    Id, Response as JsonRpcResponse, Version,
+};
 use cuprate_rpc_types::{
     json::{GetTxpoolBacklogResponse, JsonRpcMethod, JsonRpcResponse as RpcResponse},
     RpcCallValue,
@@ -35,29 +41,85 @@ pub(crate) async fn json_rpc<H: RpcHandler>(
         Err(rejection) => return rejection.into_response(),
     };
 
-    let Some(response) = dispatch(handler, &request).await else {
-        return StatusCode::OK.into_response();
-    };
-
-    let mut json = Vec::new();
-    let result = match &response.payload {
-        Ok(RpcResponse::GetTxpoolBacklog(body)) => {
-            serialize_txpool_backlog_response(&mut json, &response.id, body)
-        }
-        _ => serde_json::to_writer(&mut json, &response),
-    };
-
-    match result {
-        Ok(()) => ([(CONTENT_TYPE, "application/json")], json).into_response(),
-        Err(_) => Json(JsonRpcResponse::<RpcResponse>::internal_error(response.id)).into_response(),
+    // A JSON array is a batch, anything else is a single request.
+    if request.trim_ascii_start().starts_with(b"[") {
+        return batch(handler, request);
     }
+
+    match dispatch(handler, &request, false).await {
+        Some(response) => json_rpc_response(response),
+        None => StatusCode::OK.into_response(),
+    }
+}
+
+/// Handle a [batch](https://www.jsonrpc.org/specification#batch) of requests.
+///
+/// Entries run one at a time, so a batch costs no more than sending its entries as single
+/// requests. Each response is sent as soon as it is ready, not collected in memory first.
+fn batch<H: RpcHandler>(handler: H, request: Bytes) -> Response {
+    let entries = match serde_json::from_slice::<Vec<&RawValue>>(&request) {
+        Ok(entries) if !entries.is_empty() => entries,
+        // JSON-RPC 2.0 rule:
+        // An empty batch is an invalid request.
+        Ok(_) => return json_rpc_response(JsonRpcResponse::invalid_request(Id::Null)),
+        // Entries are not type-checked, so only syntax errors are possible.
+        Err(_) => return json_rpc_response(JsonRpcResponse::parse_error(Id::Null)),
+    }
+    .into_iter()
+    // Keep only the position of each entry, as a small body can have very many entries.
+    .map(|entry| {
+        let start = entry.get().as_ptr().addr() - request.as_ptr().addr();
+        start..start + entry.get().len()
+    })
+    .collect::<Vec<_>>();
+
+    let mut remaining = entries.len();
+    let mut array_opened = false;
+
+    let chunks = stream::iter(entries)
+        .then(move |entry| {
+            let handler = handler.clone();
+            let over_limit = handler.is_over_limit();
+            let json = request.slice(entry);
+            async move { dispatch(handler, &json, over_limit).await }
+        })
+        // One chunk per entry, empty for a notification, so that a rate limit sees every entry.
+        .map(move |response| {
+            let mut json = Vec::new();
+
+            if let Some(response) = response {
+                json.push(if array_opened { b',' } else { b'[' });
+                array_opened = true;
+                write_response_json(response, &mut json);
+            }
+
+            // A batch of only notifications is not responded to.
+            remaining -= 1;
+            if remaining == 0 && array_opened {
+                json.push(b']');
+            }
+
+            Ok::<_, Infallible>(json)
+        });
+
+    (
+        [(CONTENT_TYPE, "application/json")],
+        Body::from_stream(chunks),
+    )
+        .into_response()
 }
 
 /// Handle a single request, returning its response.
 ///
 /// [`None`] if the request was a
 /// [notification](https://www.jsonrpc.org/specification#notification).
-async fn dispatch<H: RpcHandler>(handler: H, json: &[u8]) -> Option<JsonRpcResponse<RpcResponse>> {
+///
+/// No method is called if the client is `over_limit`.
+async fn dispatch<H: RpcHandler>(
+    handler: H,
+    json: &[u8],
+    over_limit: bool,
+) -> Option<JsonRpcResponse<RpcResponse>> {
     let request = match serde_json::from_slice::<cuprate_json_rpc::Request<JsonRpcMethod>>(json) {
         Ok(request) => request,
         Err(error) if error.is_syntax() || error.is_eof() => {
@@ -97,6 +159,12 @@ async fn dispatch<H: RpcHandler>(handler: H, json: &[u8]) -> Option<JsonRpcRespo
         JsonRpcMethod::InvalidParams { restricted: true } if handler.is_restricted() => {
             Err(ErrorObject::method_not_found())
         }
+        // The code most JSON-RPC servers use for a client over its limit.
+        JsonRpcMethod::Known(_) if over_limit => Err(ErrorObject {
+            code: ErrorCode::ServerError(-32005),
+            message: "Limit exceeded".into(),
+            data: None,
+        }),
         JsonRpcMethod::Known(body) => handler
             .oneshot(body)
             .await
@@ -146,6 +214,34 @@ fn json_content_type(headers: &HeaderMap) -> bool {
         && (subtype.eq_ignore_ascii_case(b"json")
             || subtype.len() > "+json".len()
                 && subtype[subtype.len() - "+json".len()..].eq_ignore_ascii_case(b"+json"))
+}
+
+/// Append a response to an existing JSON buffer.
+fn write_response_json(response: JsonRpcResponse<RpcResponse>, json: &mut Vec<u8>) {
+    let start = json.len();
+    let result = match &response.payload {
+        Ok(RpcResponse::GetTxpoolBacklog(body)) => {
+            serialize_txpool_backlog_response(json, &response.id, body)
+        }
+        _ => serde_json::to_writer(&mut *json, &response),
+    };
+
+    if result.is_err() {
+        json.truncate(start);
+        serde_json::to_writer(
+            json,
+            &JsonRpcResponse::<RpcResponse>::internal_error(response.id),
+        )
+        .expect("an error response always serializes");
+    }
+}
+
+/// Serialize a JSON-RPC response into an HTTP response.
+fn json_rpc_response(response: JsonRpcResponse<RpcResponse>) -> Response {
+    let mut json = Vec::new();
+    write_response_json(response, &mut json);
+
+    ([(CONTENT_TYPE, "application/json")], json).into_response()
 }
 
 // TODO: remove the code below once this: https://github.com/monero-project/monero/issues/9422 is resolved.

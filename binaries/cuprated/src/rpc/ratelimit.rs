@@ -14,6 +14,8 @@
 //! The server debits a request when it ends or is cancelled, because only then does it
 //! know the cost. So one request, or several at once, can put a budget below zero.
 //!
+//! A streamed response, such as a JSON-RPC batch, is debited after each frame.
+//!
 //! [`crate::rpc::server`] does not rate limit loopback or excluded addresses.
 
 use std::{
@@ -29,11 +31,17 @@ use std::{
 };
 
 use axum::body::Body;
-use hyper::{body::Body as HttpBody, header::RETRY_AFTER, Request, Response, StatusCode};
+use hyper::{
+    body::{Body as HttpBody, Bytes, Frame},
+    header::RETRY_AFTER,
+    Request, Response, StatusCode,
+};
 use pin_project_lite::pin_project;
 use tokio::time::Instant;
 use tower::{Layer, Service};
 use tracing::debug;
+
+use cuprate_helper::cast::usize_to_u64;
 
 /// Nanoseconds since [`RateLimitConfig::epoch`].
 type Timestamp = u64;
@@ -219,6 +227,13 @@ pub(super) struct RateLimitLayer {
     ip: IpAddr,
 }
 
+impl RateLimitLayer {
+    /// Whether a budget of the IP address is below zero.
+    pub(super) fn is_over_limit(&self) -> bool {
+        self.config.now() < self.budgets.admit_at(&self.config)
+    }
+}
+
 impl<S> Layer<S> for RateLimitLayer {
     type Service = RateLimit<S>;
 
@@ -314,8 +329,17 @@ where
             ResponseFutureProj::Admitted { future, debit } => {
                 let response = ready!(future.poll(cx))?;
 
-                // RPC handlers build the whole response first, so the lower size hint is exact.
-                debit.response_size = response.body().size_hint().lower();
+                let Some(size) = response.body().size_hint().exact() else {
+                    return Poll::Ready(Ok(response.map(|body| {
+                        Body::new(StreamedBody {
+                            body,
+                            config: debit.config,
+                            budgets: Arc::clone(&debit.budgets),
+                            debit: None,
+                        })
+                    })));
+                };
+                debit.response_size = size;
 
                 Poll::Ready(Ok(response))
             }
@@ -323,8 +347,45 @@ where
     }
 }
 
-/// Debits the response size and processing time of a request on drop, so a cancelled
-/// request still pays for its processing time.
+/// A response body whose size is not known up front. Each frame is debited like a request.
+struct StreamedBody {
+    body: Body,
+    config: RateLimitConfig,
+    budgets: Arc<IpBudgets>,
+    /// Debits the frame in progress. `None` between frames.
+    debit: Option<DebitGuard>,
+}
+
+impl HttpBody for StreamedBody {
+    type Data = Bytes;
+    type Error = axum::Error;
+
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, axum::Error>>> {
+        let this = self.get_mut();
+
+        let debit = this.debit.get_or_insert_with(|| DebitGuard {
+            config: this.config,
+            budgets: Arc::clone(&this.budgets),
+            started_at: this.config.now(),
+            response_size: 0,
+        });
+
+        let frame = ready!(Pin::new(&mut this.body).poll_frame(cx));
+
+        if let Some(Ok(frame)) = &frame {
+            debit.response_size = frame.data_ref().map_or(0, |data| usize_to_u64(data.len()));
+        }
+        this.debit = None;
+
+        Poll::Ready(frame)
+    }
+}
+
+/// Debits the response size and processing time of a request, or of a frame of a streamed
+/// response, on drop, so a cancelled request still pays for its processing time.
 pub(super) struct DebitGuard {
     config: RateLimitConfig,
     budgets: Arc<IpBudgets>,

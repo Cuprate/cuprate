@@ -116,7 +116,9 @@ config_struct! {
         /// response it receives is subtracted from it, and it is
         /// refilled by `income_size` every second. Requests received
         /// while this budget is exhausted are rejected with
-        /// `429 Too Many Requests`.
+        /// `429 Too Many Requests`. If a JSON-RPC batch exhausts this budget,
+        /// its remaining calls are answered with `-32005 Limit exceeded`
+        /// and its remaining notifications are dropped.
         ///
         /// Setting this or `income_size` to `0` will disable the limit.
         ///
@@ -144,7 +146,9 @@ config_struct! {
         /// time of each of its requests is subtracted from it, and it is
         /// refilled by `income_time` every second. Requests received
         /// while this budget is exhausted are rejected with
-        /// `429 Too Many Requests`.
+        /// `429 Too Many Requests`. If a JSON-RPC batch exhausts this budget,
+        /// its remaining calls are answered with `-32005 Limit exceeded`
+        /// and its remaining notifications are dropped.
         ///
         /// Setting this or `income_time` to `0` will disable the limit.
         ///

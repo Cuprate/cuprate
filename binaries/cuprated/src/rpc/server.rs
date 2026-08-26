@@ -151,7 +151,7 @@ pub(crate) async fn init_rpc_servers(
         let rate_limit_cache = rate_limit_config.map(RpcRateLimitCache::new);
 
         // Initialize Axum RPC router.
-        let rpc_router = init_rpc_router(rpc_handler, request_byte_limit, rpc_body_read_timeout);
+        let rpc_router = init_rpc_router(request_byte_limit, rpc_body_read_timeout);
 
         // Initialize per IP connection limit cache.
         let rpc_limit_cache = RpcLimitCache::from_config(config, restricted);
@@ -163,6 +163,7 @@ pub(crate) async fn init_rpc_servers(
             rpc_limit_cache,
             rate_limit_cache,
             rpc_router,
+            rpc_handler,
         );
 
         info!(
@@ -191,10 +192,9 @@ pub(crate) async fn init_rpc_servers(
 
 /// Initialize the Axum router of the RPC server.
 fn init_rpc_router(
-    rpc_handler: CupratedRpcHandler,
     request_byte_limit: usize,
     body_read_timeout: Duration,
-) -> Router {
+) -> Router<CupratedRpcHandler> {
     let mut router = RouterBuilder::new()
         .json_rpc()
         //
@@ -222,8 +222,7 @@ fn init_rpc_router(
         .bin_get_output_distribution()
         //
         .fallback()
-        .build()
-        .with_state(rpc_handler);
+        .build();
 
     // Add restrictive layers if restricted RPC.
     //
@@ -240,7 +239,9 @@ fn init_rpc_router(
 /// An RPC server capable of listening to new connections and serving RPC requests.
 struct RpcServer {
     /// The RPC Axum router.
-    rpc: Router,
+    rpc: Router<CupratedRpcHandler>,
+    /// The RPC handler, cloned for each connection.
+    rpc_handler: CupratedRpcHandler,
     /// The connection limit cache of this server.
     ip_limit_cache: RpcLimitCache,
     /// The rate limit cache of this server. `None` if rate limiting is disabled.
@@ -258,10 +259,12 @@ impl RpcServer {
         header_read_timeout: Duration,
         ip_limit_cache: RpcLimitCache,
         rate_limit_cache: Option<RpcRateLimitCache>,
-        rpc: Router,
+        rpc: Router<CupratedRpcHandler>,
+        rpc_handler: CupratedRpcHandler,
     ) -> Self {
         Self {
             rpc,
+            rpc_handler,
             ip_limit_cache,
             rate_limit_cache,
             send_timeout,
@@ -383,11 +386,19 @@ impl RpcServer {
         shutdown_token: CancellationToken,
     ) {
         let rate_limited = rate_limit.is_some();
-        let rpc = option_layer(rate_limit).layer(self.rpc.clone());
+        let mut rpc_handler = self.rpc_handler.clone();
+        rpc_handler.rate_limit.clone_from(&rate_limit);
+        let rpc = self.rpc.clone();
         let send_timeout = self.send_timeout;
         let header_read_timeout = self.header_read_timeout;
 
         self.rpc_tasks.spawn(async move {
+            // Without this, the small chunks of a batch wait for the client's delayed ACKs.
+            if let Err(err) = socket.set_nodelay(true) {
+                debug!("Failed to set `TCP_NODELAY` on RPC connection: {err}");
+            }
+
+            let rpc = option_layer(rate_limit).layer(rpc.with_state(rpc_handler));
             let socket = WriteTimeout::new(socket, send_timeout);
 
             let mut builder = http1::Builder::new();
@@ -395,6 +406,7 @@ impl RpcServer {
                 .timer(TokioTimer::new())
                 .header_read_timeout(header_read_timeout)
                 // Finish a request after its client disconnects, so its budgets are debited in full.
+                // A batch stops at its first failed write, and pays for the entries that ran.
                 .half_close(rate_limited);
 
             let connection =

@@ -69,6 +69,16 @@ when a request is received to an unknown endpoint, including HTTP stuff, e.g. st
 # Unknown JSON-RPC method behavior
 An unknown method is answered with `-32601 Method not found` at HTTP `200`.
 
+# Batching
+[Batches](https://www.jsonrpc.org/specification#batch) are supported, unlike `monerod`.
+
+Each entry is parsed on its own, so a malformed entry only fails itself.
+An entry that is a notification is not added to the response array.
+An empty batch is answered with `-32600 Invalid Request`.
+Entries run one at a time, and each response is sent as soon as it is ready.
+While [`RpcHandler::is_over_limit`] is `true`, valid calls are answered with `-32005 Limit exceeded`
+instead of being run, and notifications are dropped.
+
 # Example
 Example usage of this crate + starting an RPC server.
 
