@@ -125,27 +125,3 @@ pub enum PeerResponse {
     Admin(AdminResponseMessage),
     Protocol(ProtocolResponse),
 }
-
-impl PeerResponse {
-    pub const fn id(&self) -> Option<MessageID> {
-        Some(match self {
-            Self::Admin(admin_res) => match admin_res {
-                AdminResponseMessage::Handshake(_) => MessageID::Handshake,
-                AdminResponseMessage::TimedSync(_) => MessageID::TimedSync,
-                AdminResponseMessage::Ping(_) => MessageID::Ping,
-                AdminResponseMessage::SupportFlags(_) => MessageID::SupportFlags,
-            },
-            Self::Protocol(protocol_res) => match protocol_res {
-                ProtocolResponse::GetObjects(_) => MessageID::GetObjects,
-                ProtocolResponse::GetChain(_) => MessageID::GetChain,
-                ProtocolResponse::NewFluffyBlock(_) => MessageID::NewBlock,
-                ProtocolResponse::NewTransactions(_) => MessageID::NewFluffyBlock,
-                ProtocolResponse::FluffyMissingTransactionsRequest(_) => {
-                    MessageID::FluffyMissingTxs
-                }
-
-                ProtocolResponse::NA => return None,
-            },
-        })
-    }
-}
