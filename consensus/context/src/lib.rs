@@ -139,8 +139,8 @@ pub struct BlockchainContext {
     pub context_to_verify_block: ContextToVerifyBlock,
     /// The median long term block weight.
     median_long_term_weight: usize,
-    /// The top blocks timestamp (will be [`None`] if the top block is the genesis).
-    top_block_timestamp: Option<u64>,
+    /// The maximum timestamp in the same window as the median block timestamp.
+    max_block_timestamp: Option<u64>,
 }
 
 impl std::ops::Deref for BlockchainContext {
@@ -165,17 +165,15 @@ impl BlockchainContext {
             return current_unix_timestamp();
         }
 
-        let Some(median) = self.median_block_timestamp else {
+        let (Some(median), Some(max)) = (self.median_block_timestamp, self.max_block_timestamp)
+        else {
             return current_unix_timestamp();
         };
 
         let block_time = self.current_hf.block_time().as_secs();
         let adjusted_median = median + (BLOCKCHAIN_TIMESTAMP_CHECK_WINDOW + 1) * block_time / 2;
 
-        // This is safe as we just checked if the median was None and this will only be none for genesis and the first block.
-        let adjusted_top_block = self.top_block_timestamp.unwrap() + block_time;
-
-        min(adjusted_median, adjusted_top_block)
+        min(adjusted_median, max + block_time)
     }
 
     /// Returns the next blocks long term weight from its block weight.

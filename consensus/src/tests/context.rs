@@ -25,6 +25,32 @@ const TEST_CONTEXT_CONFIG: ContextConfig = ContextConfig {
 };
 
 #[tokio::test]
+async fn time_lock_uses_maximum_timestamp_in_last_60_blocks() -> Result<(), tower::BoxError> {
+    let mut db = DummyDatabaseBuilder::default();
+    for height in 0..=121 {
+        let timestamp = match height {
+            0 => 0,
+            61 => 5_000, // Just outside the window.
+            62 => 2_000, // Oldest block in the window.
+            _ => 1_000,
+        };
+        db.add_block(
+            DummyBlockExtendedHeader::default()
+                .with_hard_fork_info(HardFork::V13, HardFork::V13)
+                .with_difficulty_info(timestamp, height + 1),
+        );
+    }
+
+    let mut ctx = initialize_blockchain_context(TEST_CONTEXT_CONFIG, db.finish(None)).await?;
+    assert_eq!(
+        ctx.blockchain_context()
+            .current_adjusted_timestamp_for_time_lock(),
+        2_000 + 120
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn context_invalidated_on_new_block() -> Result<(), tower::BoxError> {
     const BLOCKCHAIN_HEIGHT: usize = 6000;
 
