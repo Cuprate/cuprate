@@ -81,6 +81,41 @@ impl LevinBody for TestBody {
     }
 }
 
+#[test]
+fn only_a_decoded_handshake_raises_the_size_limit() {
+    use cuprate_levin::header::Flags;
+    use tokio_util::codec::{Decoder, Encoder};
+
+    let protocol = Protocol::default();
+    let mut codec = LevinMessageCodec::<TestBody>::default();
+    let mut builder = BucketBuilder::new(&protocol);
+    TestBody::Bytes(0, Bytes::new())
+        .encode(&mut builder)
+        .unwrap();
+    let handshake = builder.finish();
+    let mut dummy = handshake.clone();
+    dummy.header.flags = Flags::DUMMY;
+
+    let mut buf = BytesMut::new();
+    codec.encode(dummy.into(), &mut buf).unwrap();
+    assert!(codec.decode(&mut buf).unwrap().is_none());
+
+    let size = u64_to_usize(protocol.max_packet_size_before_handshake);
+    let larger_message = TestBody::Bytes(size, vec![0; size].into());
+    let mut larger_buf = BytesMut::new();
+    codec
+        .encode(larger_message.into(), &mut larger_buf)
+        .unwrap();
+    assert!(matches!(
+        codec.decode(&mut larger_buf.clone()),
+        Err(BucketError::BucketExceededMaxSize)
+    ));
+
+    codec.encode(handshake.into(), &mut buf).unwrap();
+    assert!(codec.decode(&mut buf).unwrap().is_some());
+    assert!(codec.decode(&mut larger_buf).unwrap().is_some());
+}
+
 #[tokio::test]
 async fn codec_fragmented_messages() {
     // Set up the fake connection

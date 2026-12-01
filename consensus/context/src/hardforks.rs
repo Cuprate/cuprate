@@ -138,7 +138,7 @@ impl HardForkState {
         numb_blocks: usize,
         database: D,
     ) -> Result<(), ContextCacheError> {
-        let Some(retained_blocks) = self.votes.total_votes().checked_sub(self.config.window) else {
+        let Some(retained_blocks) = self.votes.total_votes().checked_sub(numb_blocks) else {
             *self = Self::init_from_chain_height(
                 self.last_height + 1 - numb_blocks,
                 self.config,
@@ -152,7 +152,7 @@ impl HardForkState {
         let current_chain_height = self.last_height + 1;
 
         let oldest_votes = get_votes_in_range(
-            database,
+            database.clone(),
             current_chain_height
                 .saturating_sub(self.config.window)
                 .saturating_sub(numb_blocks)
@@ -162,9 +162,19 @@ impl HardForkState {
             numb_blocks,
         )
         .await?;
+        let BlockchainResponse::BlockExtendedHeader(ext_header) = database
+            .oneshot(BlockchainReadRequest::BlockExtendedHeader(
+                self.last_height - numb_blocks,
+            ))
+            .await?
+        else {
+            panic!("Database sent incorrect response!");
+        };
 
         self.votes.reverse_blocks(numb_blocks, oldest_votes);
         self.last_height -= numb_blocks;
+        self.current_hardfork = ext_header.version;
+        self.check_set_new_hf();
 
         Ok(())
     }
