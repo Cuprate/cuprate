@@ -94,34 +94,17 @@ impl RandomXVmCache {
 
         tracing::debug!("last {RX_SEEDS_CACHED} randomX seed heights: {seed_heights:?}",);
 
-        let seeds: VecDeque<(usize, [u8; 32])> =
-            seed_heights.into_iter().zip(seed_hashes).collect();
-
-        let vms = if hf >= &HardFork::V12 {
-            tracing::debug!("Creating RandomX VMs");
-            let seeds_clone = seeds.clone();
-            rayon_spawn_async(move || {
-                seeds_clone
-                    .par_iter()
-                    .map(|(height, seed)| {
-                        (
-                            *height,
-                            Arc::new(RandomXVm::new(seed).expect("Failed to create RandomX VM!")),
-                        )
-                    })
-                    .collect()
-            })
-            .await
-        } else {
-            tracing::debug!("We are before hard-fork 12 randomX VMs are not needed.");
-            HashMap::new()
+        let mut cache = Self {
+            seeds: seed_heights.into_iter().zip(seed_hashes).collect(),
+            vms: HashMap::new(),
+            cached_vm: None,
         };
 
-        Ok(Self {
-            seeds,
-            vms,
-            cached_vm: None,
-        })
+        if hf >= &HardFork::V12 {
+            cache.fill_missing_vms().await;
+        }
+
+        Ok(cache)
     }
 
     /// Add a randomX VM to the cache, with the seed it was created with.
@@ -163,54 +146,43 @@ impl RandomXVmCache {
 
     /// Get the main-chain RandomX VMs.
     pub async fn get_vms(&mut self) -> HashMap<usize, Arc<RandomXVm>> {
-        match self.seeds.len().checked_sub(self.vms.len()) {
-            // No difference in the amount of seeds to VMs.
-            Some(0) => (),
-            // One more seed than VM.
-            Some(1) => {
-                let (seed_height, next_seed_hash) = *self.seeds.front().unwrap();
+        self.fill_missing_vms().await;
+        self.vms.clone()
+    }
 
-                let new_vm = 'new_vm_block: {
-                    tracing::debug!(
-                        "Initializing RandomX VM for seed: {}",
-                        hex::encode(next_seed_hash)
-                    );
-
-                    // Check if we have been given the RX VM from another part of Cuprate.
-                    if let Some((cached_hash, cached_vm)) = self.cached_vm.take() {
-                        if cached_hash == next_seed_hash {
-                            tracing::debug!("VM was already created.");
-                            break 'new_vm_block cached_vm;
-                        }
-                    }
-
-                    rayon_spawn_async(move || Arc::new(RandomXVm::new(&next_seed_hash).unwrap()))
-                        .await
-                };
-
-                self.vms.insert(seed_height, new_vm);
+    async fn fill_missing_vms(&mut self) {
+        let mut seeds_to_build = Vec::new();
+        for &(height, seed_hash) in &self.seeds {
+            if self.vms.contains_key(&height) {
+                continue;
             }
-            // More than one more seed than VM.
-            _ => {
-                // this will only happen when syncing and rx activates.
-                tracing::debug!("RandomX has activated, initialising VMs");
 
-                let seeds_clone = self.seeds.clone();
-                self.vms = rayon_spawn_async(move || {
-                    seeds_clone
-                        .par_iter()
-                        .map(|(height, seed)| {
-                            let vm = RandomXVm::new(seed).expect("Failed to create RandomX VM!");
-                            let vm = Arc::new(vm);
-                            (*height, vm)
-                        })
-                        .collect()
-                })
-                .await;
+            if let Some((_, vm)) = self.cached_vm.take_if(|(hash, _)| *hash == seed_hash) {
+                self.vms.insert(height, vm);
+            } else {
+                seeds_to_build.push((height, seed_hash));
             }
         }
 
-        self.vms.clone()
+        if seeds_to_build.is_empty() {
+            return;
+        }
+
+        let new_vms = rayon_spawn_async(move || {
+            seeds_to_build
+                .into_par_iter()
+                .map(|(height, seed_hash)| {
+                    tracing::debug!(
+                        "Initializing RandomX VM for seed: {}",
+                        hex::encode(seed_hash)
+                    );
+                    let vm = RandomXVm::new(&seed_hash).expect("Failed to create RandomX VM!");
+                    (height, Arc::new(vm))
+                })
+                .collect::<Vec<_>>()
+        })
+        .await;
+        self.vms.extend(new_vms);
     }
 
     /// Removes all the RandomX VMs above the `new_height`.
@@ -219,8 +191,8 @@ impl RandomXVmCache {
         new_height: usize,
         database: D,
     ) -> Result<(), ContextCacheError> {
-        self.seeds.retain(|(height, _)| *height < new_height);
-        self.vms.retain(|height, _| *height < new_height);
+        self.seeds.retain(|(height, _)| *height <= new_height);
+        self.vms.retain(|height, _| *height <= new_height);
 
         if self.seeds.len() < RX_SEEDS_CACHED {
             let seed_heights = get_last_rx_seed_heights(new_height, RX_SEEDS_CACHED)
