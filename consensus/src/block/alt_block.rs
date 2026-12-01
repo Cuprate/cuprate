@@ -87,9 +87,7 @@ where
     // prep the alt block.
     let prepped_block = {
         let rx_vm = alt_rx_vm(
-            alt_context_cache.chain_height,
             block.header.hardfork_version,
-            alt_context_cache.parent_chain,
             &mut alt_context_cache,
             &mut context_svc,
         )
@@ -218,9 +216,7 @@ where
 ///
 /// If the `hf` is less than 12 (the height RX activates), then [`None`] is returned.
 async fn alt_rx_vm<C>(
-    block_height: usize,
     hf: u8,
-    parent_chain: Chain,
     alt_chain_context: &mut AltChainContextCache,
     context_svc: C,
 ) -> Result<Option<Arc<RandomXVm>>, ExtendedConsensusError>
@@ -236,6 +232,7 @@ where
         return Ok(None);
     }
 
+    let block_height = alt_chain_context.chain_height;
     let seed_height = randomx_seed_height(block_height);
 
     let cached_vm = match alt_chain_context.cached_rx_vm.take() {
@@ -248,7 +245,10 @@ where
             let BlockChainContextResponse::AltChainRxVM(vm) = context_svc
                 .oneshot(BlockChainContextRequest::AltChainRxVM {
                     height: block_height,
-                    chain: parent_chain,
+                    // The first block of a new branch can only refer to seeds in its parent.
+                    chain: alt_chain_context
+                        .chain_id
+                        .map_or(alt_chain_context.parent_chain, Chain::Alt),
                     _token: AltChainRequestToken,
                 })
                 .await?
@@ -337,6 +337,45 @@ where
             };
 
             Ok(weight_cache.insert(cache))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cuprate_consensus_rules::blocks::{RX_SEEDHASH_EPOCH_BLOCKS, RX_SEEDHASH_EPOCH_LAG};
+
+    #[tokio::test]
+    async fn alt_rx_vm_looks_up_seed_on_branch_being_extended() {
+        let branch = ChainId(std::num::NonZero::new(1).unwrap());
+        let parent = Chain::Alt(ChainId(std::num::NonZero::new(2).unwrap()));
+        let block_height = RX_SEEDHASH_EPOCH_BLOCKS + RX_SEEDHASH_EPOCH_LAG + 1;
+        let vm = Arc::new(RandomXVm::new(&[1; 32]).unwrap());
+
+        for (chain_id, parent_chain, expected_chain) in [
+            (None, parent, parent),
+            (Some(branch), Chain::Main, Chain::Alt(branch)),
+        ] {
+            let mut cache = AltChainContextCache {
+                weight_cache: None,
+                difficulty_cache: None,
+                cached_rx_vm: Some((0, Arc::clone(&vm))),
+                chain_height: block_height,
+                top_hash: [0; 32],
+                chain_id,
+                parent_chain,
+            };
+            let svc = tower::service_fn(|request| {
+                let BlockChainContextRequest::AltChainRxVM { height, chain, .. } = request else {
+                    panic!("expected an alt-chain VM request");
+                };
+                assert_eq!(height, block_height);
+                assert_eq!(chain, expected_chain);
+                std::future::ready(Ok(BlockChainContextResponse::AltChainRxVM(Arc::clone(&vm))))
+            });
+            alt_rx_vm(12, &mut cache, svc).await.unwrap().unwrap();
+            assert_eq!(cache.cached_rx_vm.unwrap().0, RX_SEEDHASH_EPOCH_BLOCKS);
         }
     }
 }
