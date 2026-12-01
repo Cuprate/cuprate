@@ -543,7 +543,7 @@ where
                             Timelock::Time(time) => Some(time),
                             Timelock::None | Timelock::Block(_) => None,
                         })
-                        .min();
+                        .max();
 
                     if let Some(time) = youngest_timebased_lock {
                         // time-based lock used.

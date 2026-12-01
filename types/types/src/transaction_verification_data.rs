@@ -49,9 +49,8 @@ pub enum CachedVerificationState {
         hf: HardFork,
     },
     /// The transaction is valid* if the block represented by this hash is in the blockchain _and_ this
-    /// given time lock is unlocked. The time lock here will represent the youngest used time based lock
-    /// (If the transaction uses any time based time locks). This is because time locks are not monotonic
-    /// so unlocked outputs could become re-locked.
+    /// given time lock is unlocked. The cached timestamp is the latest unlock time across all ring members.
+    /// Adjusted time can decrease, causing previously unlocked outputs to become locked again.
     ///
     /// *V1 transactions require checks on their ring-length even if this hash is in the blockchain.
     ValidAtHashAndHFWithTimeBasedLock {
@@ -59,7 +58,7 @@ pub enum CachedVerificationState {
         block_hash: [u8; 32],
         /// The hf this transaction was validated against.
         hf: HardFork,
-        /// The youngest used time based lock.
+        /// The maximum timestamp lock among the referenced outputs.
         time_lock: Timelock,
     },
 }
