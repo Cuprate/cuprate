@@ -15,15 +15,17 @@ use monero_oxide::{
 use tower::service_fn;
 
 use cuprate_consensus::{
-    __private::Database, transactions::start_tx_verification, VerificationContext,
+    __private::Database,
+    transactions::{new_tx_verification_data, start_tx_verification},
+    ExtendedConsensusError, VerificationContext,
 };
 use cuprate_types::{
     blockchain::{BlockchainReadRequest, BlockchainResponse},
     output_cache::OutputCache,
-    OutputOnChain,
+    CachedVerificationState, OutputOnChain,
 };
 
-use cuprate_consensus_rules::HardFork;
+use cuprate_consensus_rules::{transactions::TransactionError, ConsensusError, HardFork};
 
 use cuprate_test_utils::data::TX_E2D393;
 
@@ -40,25 +42,83 @@ fn dummy_database(outputs: BTreeMap<u64, OutputOnChain>) -> impl Database + Clon
                 BlockchainResponse::NumberOutputsWithAmount(HashMap::new())
             }
             BlockchainReadRequest::Outputs { outputs: outs, .. } => {
-                let idxs = &outs[&0];
-
                 let mut ret = IndexMap::new();
-
-                ret.insert(
-                    0_u64,
-                    idxs.iter()
-                        .map(|idx| (*idx, *outputs.get(idx).unwrap()))
-                        .collect::<IndexMap<_, _>>(),
-                );
+                for (amount, idxs) in outs {
+                    assert_eq!(amount, 0);
+                    ret.insert(
+                        amount,
+                        idxs.iter()
+                            .map(|idx| (*idx, *outputs.get(idx).unwrap()))
+                            .collect::<IndexMap<_, _>>(),
+                    );
+                }
 
                 let ret = OutputCache::new(ret, IndexMap::new(), IndexMap::new());
 
                 BlockchainResponse::Outputs(ret)
             }
             BlockchainReadRequest::KeyImagesSpent(_) => BlockchainResponse::KeyImagesSpent(false),
+            BlockchainReadRequest::FilterUnknownHashes(hashes) => {
+                BlockchainResponse::FilterUnknownHashes(hashes)
+            }
             _ => panic!(),
         }))
     })
+}
+
+async fn check_cached_time_locks(
+    tx: Transaction,
+    mut members: BTreeMap<u64, OutputOnChain>,
+    hf: HardFork,
+) {
+    let later = 1_700_000_000;
+    for (output, time) in members.values_mut().zip([later, later - 600]) {
+        output.time_lock = Timelock::Time(time);
+    }
+    let database = dummy_database(members);
+    let verify = |tx, height, hash, time| {
+        let db = database.clone();
+        async move {
+            start_tx_verification()
+                .append_prepped_txs(vec![tx])
+                .prepare()
+                .unwrap()
+                .full(
+                    height,
+                    hash,
+                    time,
+                    hf,
+                    &mut VerificationContext::Database(db),
+                )
+                .verify()
+                .await
+        }
+    };
+    let fresh = new_tx_verification_data(tx).unwrap();
+    let cached = verify(fresh.clone(), 10, [1; 32], later)
+        .await
+        .unwrap()
+        .pop()
+        .unwrap();
+    assert_eq!(
+        cached.cached_verification_state,
+        CachedVerificationState::ValidAtHashAndHFWithTimeBasedLock {
+            block_hash: [1; 32],
+            hf,
+            time_lock: Timelock::Time(later),
+        }
+    );
+
+    let boundary = later - hf.block_time().as_secs();
+    for tx in [fresh, cached] {
+        assert!(verify(tx.clone(), 11, [2; 32], boundary).await.is_ok());
+        assert!(matches!(
+            verify(tx, 11, [2; 32], boundary - 1).await,
+            Err(ExtendedConsensusError::ConsensusError(
+                ConsensusError::Transaction(TransactionError::OneOrMoreRingMembersLocked)
+            ))
+        ));
+    }
 }
 
 macro_rules! test_verify_valid_v2_tx {
@@ -86,6 +146,7 @@ macro_rules! test_verify_valid_v2_tx {
             ];
 
             let map = BTreeMap::from_iter(members);
+            check_cached_time_locks(Transaction::read(&mut $tx).unwrap(), map.clone(), HardFork::$hf).await;
             let database = dummy_database(map);
 
             assert!(
