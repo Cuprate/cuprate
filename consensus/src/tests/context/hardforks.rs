@@ -84,8 +84,9 @@ async fn hf_v15_v16_correct() {
 }
 
 proptest! {
+    #[test]
     fn pop_blocks(
-        hfs in vec(any::<HardFork>(), 0..100),
+        hfs in vec(any::<HardFork>(), 1..100),
         extra_hfs in vec(any::<HardFork>(), 0..100)
     ) {
         tokio_test::block_on(async move {
@@ -113,7 +114,7 @@ proptest! {
             let state_clone = state.clone();
 
             for (i, hf) in extra_hfs.into_iter().enumerate() {
-                state.new_block(hf, state.last_height + i + 1);
+                state.new_block(hf, numb_hfs + i);
             }
 
             state.pop_blocks_main_chain(numb_pop_blocks, db).await.unwrap();

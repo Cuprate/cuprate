@@ -91,6 +91,52 @@ proptest! {
     }
 }
 
+#[tokio::test]
+async fn initial_search_rechecks_work_when_all_blocks_are_known() {
+    let block = cuprate_test_utils::data::BLOCK_V16_TX0.block.clone();
+    let genesis = block.header.previous;
+    let mut blocks = IndexMap::from([(genesis, (block.clone(), vec![]))]);
+    let known_chain = Arc::new(MockBlockchain {
+        blocks: blocks.clone(),
+    });
+    blocks.insert(block.hash(), (block, vec![]));
+    let longer_chain = Arc::new(MockBlockchain { blocks });
+
+    for (current_work, should_disconnect) in [(1, true), (u128::MAX, false)] {
+        let peer = mock_block_downloader_client(Arc::clone(&known_chain));
+        let (tx, rx) = mpsc::channel(1);
+        tx.try_send(peer.clone()).unwrap();
+        let mut peers = Buffer::new(PeerSet::new(rx), 10).boxed_clone();
+
+        let chain = OurChainSvc { genesis }.map_response(move |response| match response {
+            ChainSvcResponse::FindFirstUnknown(_) => ChainSvcResponse::FindFirstUnknown(None),
+            ChainSvcResponse::CumulativeDifficulty(_) => {
+                ChainSvcResponse::CumulativeDifficulty(current_work)
+            }
+            ChainSvcResponse::CompactHistory { .. } | ChainSvcResponse::ValidateEntries { .. } => {
+                response
+            }
+        });
+        assert!(matches!(
+            super::request_chain::initial_chain_search(&mut peers, chain).await,
+            Err(super::BlockDownloadError::FailedToFindAChainToFollow)
+        ));
+        assert_eq!(peer.info.handle.is_closed(), should_disconnect);
+
+        if should_disconnect {
+            tx.try_send(mock_block_downloader_client(Arc::clone(&longer_chain)))
+                .unwrap();
+            assert_eq!(
+                super::request_chain::initial_chain_search(&mut peers, OurChainSvc { genesis })
+                    .await
+                    .unwrap()
+                    .top_height(),
+                2
+            );
+        }
+    }
+}
+
 prop_compose! {
     /// Returns a strategy to generate a [`Transaction`] that is valid for the block downloader.
     fn dummy_transaction_strategy(height: usize)

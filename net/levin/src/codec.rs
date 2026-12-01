@@ -63,6 +63,11 @@ impl<C> LevinBucketCodec<C> {
             handshake_message_seen: false,
         }
     }
+
+    /// Allow post-handshake bucket sizes once the caller has decoded the handshake message.
+    pub const fn handshake_received(&mut self) {
+        self.handshake_message_seen = true;
+    }
 }
 
 impl<C: LevinCommand + Debug> Decoder for LevinBucketCodec<C> {
@@ -94,29 +99,13 @@ impl<C: LevinCommand + Debug> Decoder for LevinBucketCodec<C> {
 
                     if head.size > self.protocol.max_packet_size
                         || head.size > head.command.bucket_size_limit()
+                        || (!self.handshake_message_seen
+                            && head.size > self.protocol.max_packet_size_before_handshake)
                     {
                         #[cfg(feature = "tracing")]
                         tracing::debug!("Peer sent message which is too large.");
 
                         return Err(BucketError::BucketExceededMaxSize);
-                    }
-
-                    if !self.handshake_message_seen {
-                        if head.size > self.protocol.max_packet_size_before_handshake {
-                            #[cfg(feature = "tracing")]
-                            tracing::debug!("Peer sent message which is too large.");
-
-                            return Err(BucketError::BucketExceededMaxSize);
-                        }
-
-                        if head.command.is_handshake() {
-                            #[cfg(feature = "tracing")]
-                            tracing::debug!(
-                                "Peer handshake message seen, increasing bucket size limit."
-                            );
-
-                            self.handshake_message_seen = true;
-                        }
                     }
 
                     drop(std::mem::replace(
@@ -240,12 +229,18 @@ impl<T: LevinBody> Decoder for LevinMessageCodec<T> {
                         bucket.header.flags,
                         bucket.header.have_to_return_data,
                     )?;
+                    let is_handshake = bucket.header.command.is_handshake();
+                    let message =
+                        T::decode_message(&mut bucket.body, message_type, bucket.header.command)?;
+                    if is_handshake {
+                        #[cfg(feature = "tracing")]
+                        tracing::debug!(
+                            "Peer handshake message seen, increasing bucket size limit."
+                        );
 
-                    return Ok(Some(T::decode_message(
-                        &mut bucket.body,
-                        message_type,
-                        bucket.header.command,
-                    )?));
+                        self.bucket_codec.handshake_received();
+                    }
+                    return Ok(Some(message));
                 }
                 MessageState::WaitingForRestOfFragment(bytes) => {
                     let Some(bucket) = self.bucket_codec.decode(src)? else {
@@ -322,21 +317,21 @@ impl<T: LevinBody> Decoder for LevinMessageCodec<T> {
                             header.flags,
                             header.have_to_return_data,
                         )?;
-
-                        if header.command.is_handshake() {
+                        let is_handshake = header.command.is_handshake();
+                        let message = T::decode_message(
+                            &mut &bytes[HEADER_SIZE..],
+                            message_type,
+                            header.command,
+                        )?;
+                        if is_handshake {
                             #[cfg(feature = "tracing")]
                             tracing::debug!(
                                 "Peer handshake message seen, increasing bucket size limit."
                             );
 
-                            self.bucket_codec.handshake_message_seen = true;
+                            self.bucket_codec.handshake_received();
                         }
-
-                        return Ok(Some(T::decode_message(
-                            &mut &bytes[HEADER_SIZE..],
-                            message_type,
-                            header.command,
-                        )?));
+                        return Ok(Some(message));
                     }
                 }
             }

@@ -4,10 +4,7 @@ use tokio::{task::JoinSet, time::timeout};
 use tower::{util::BoxCloneService, Service, ServiceExt};
 use tracing::{instrument, Instrument, Span};
 
-use cuprate_p2p_core::{
-    client::InternalPeerID, handles::ConnectionHandle, NetworkZone, PeerRequest, PeerResponse,
-    ProtocolRequest, ProtocolResponse,
-};
+use cuprate_p2p_core::{NetworkZone, PeerRequest, PeerResponse, ProtocolRequest, ProtocolResponse};
 use cuprate_wire::protocol::{ChainRequest, ChainResponse};
 
 use crate::{
@@ -140,17 +137,20 @@ where
                     panic!("connection task returned wrong response!");
                 };
 
-                Ok::<_, tower::BoxError>((
-                    chain_res,
-                    next_peer.info.id,
-                    next_peer.info.handle.clone(),
-                ))
+                if chain_res.m_block_ids.is_empty()
+                    || chain_res.m_block_ids.len() > MAX_BLOCKS_IDS_IN_CHAIN_ENTRY
+                {
+                    next_peer.info.handle.ban_peer(MEDIUM_BAN);
+                    return Err(BlockDownloadError::PeersResponseWasInvalid.into());
+                }
+
+                Ok::<_, tower::BoxError>((chain_res, next_peer))
             }
             .instrument(Span::current()),
         ));
     }
 
-    let mut res: Option<(ChainResponse, InternalPeerID<_>, ConnectionHandle)> = None;
+    let mut res: Option<(ChainResponse, ClientDropGuard<N>)> = None;
 
     // Wait for the peers responses.
     while let Some(task_res) = futs.join_next().await {
@@ -172,7 +172,7 @@ where
         }
     }
 
-    let Some((chain_res, peer_id, peer_handle)) = res else {
+    let Some((chain_res, peer)) = res else {
         return Err(BlockDownloadError::FailedToFindAChainToFollow);
     };
 
@@ -192,15 +192,30 @@ where
         panic!("chain service sent wrong response.");
     };
 
-    // We know all the blocks already
-    // TODO: The peer could still be on a different chain, however the chain might just be too far split.
     let Some((first_unknown, expected_height)) = first_unknown_ret else {
+        // We may have caught up since sending the request.
+        let ChainSvcResponse::CumulativeDifficulty(current_work) = our_chain_svc
+            .oneshot(ChainSvcRequest::CumulativeDifficulty)
+            .await?
+        else {
+            panic!("chain service sent wrong response.");
+        };
+        let peer_work = peer
+            .info
+            .core_sync_data
+            .lock()
+            .unwrap()
+            .cumulative_difficulty();
+        if peer_work > current_work {
+            // This peer is probably bad, disconnecting wakes the syncer to retry with the remaining peers.
+            peer.info.handle.send_close_signal();
+        }
         return Err(BlockDownloadError::FailedToFindAChainToFollow);
     };
 
     // The peer must send at least one block we already know.
     if first_unknown == 0 {
-        peer_handle.ban_peer(MEDIUM_BAN);
+        peer.info.handle.ban_peer(MEDIUM_BAN);
         return Err(BlockDownloadError::PeerSentNoOverlappingBlocks);
     }
 
@@ -208,8 +223,8 @@ where
 
     let first_entry = ChainEntry {
         ids: hashes[first_unknown..].to_vec(),
-        peer: peer_id,
-        handle: peer_handle,
+        peer: peer.info.id,
+        handle: peer.info.handle.clone(),
     };
 
     tracing::debug!(
