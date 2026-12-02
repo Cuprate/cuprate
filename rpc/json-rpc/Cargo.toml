@@ -1,20 +1,20 @@
 [package]
-name        = "cuprate-json-rpc"
-version     = "0.0.0"
-edition     = "2021"
+name = "cuprate-json-rpc"
+version = "0.0.0"
+authors = ["hinto-janai"]
+categories = ["encoding"]
+edition = "2021"
+keywords = ["json", "rpc"]
+license = "MIT"
+repository = "https://github.com/Cuprate/cuprate/tree/main/rpc/json-rpc"
 description = "JSON-RPC 2.0 implementation"
-license     = "MIT"
-authors     = ["hinto-janai"]
-repository  = "https://github.com/Cuprate/cuprate/tree/main/rpc/json-rpc"
-keywords    = ["json", "rpc"]
-categories  = ["encoding"]
 
 [features]
 
 [dependencies]
-serde      = { workspace = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive", "std"] }
 serde_json = { workspace = true, features = ["std"] }
-thiserror  = { workspace = true }
+thiserror = { workspace = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }

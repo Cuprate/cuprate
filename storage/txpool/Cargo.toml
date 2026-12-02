@@ -1,36 +1,36 @@
 [package]
-name        = "cuprate-txpool"
-version     = "0.0.0"
-edition     = "2021"
+name = "cuprate-txpool"
+version = "0.0.0"
+authors = ["Boog900"]
+edition = "2021"
+keywords = ["cuprate", "txpool", "transaction", "pool", "database"]
+license = "MIT"
+repository = "https://github.com/Cuprate/cuprate/tree/main/storage/txpool"
 description = "Cuprate's transaction pool database"
-license     = "MIT"
-authors     = ["Boog900"]
-repository  = "https://github.com/Cuprate/cuprate/tree/main/storage/txpool"
-keywords    = ["cuprate", "txpool", "transaction", "pool", "database"]
 
 [features]
 
 [dependencies]
-cuprate-types            = { workspace = true, features = ["rpc"] }
-cuprate-helper           = { workspace = true, default-features = false, features = ["constants", "time", "asynch"] }
-fjall                    = { workspace = true, features = ["default"] }
+cuprate-helper = { workspace = true, default-features = false, features = ["constants", "time", "asynch"] }
+cuprate-types = { workspace = true, features = ["rpc"] }
+fjall = { workspace = true, features = ["default"] }
 
-monero-oxide             = { workspace = true, features = ["std"] }
-bytemuck                 = { workspace = true, features = ["must_cast", "derive", "min_const_generics", "extern_crate_alloc"] }
-bitflags                 = { workspace = true, features = ["std", "serde", "bytemuck"] }
-thiserror                = { workspace = true }
-hex                      = { workspace = true, features = ["std"] }
-blake3                   = { workspace = true, features = ["std"] }
+bitflags = { workspace = true, features = ["std", "serde", "bytemuck"] }
+blake3 = { workspace = true, features = ["std"] }
+bytemuck = { workspace = true, features = ["must_cast", "derive", "min_const_generics", "extern_crate_alloc"] }
+hex = { workspace = true, features = ["std"] }
+monero-oxide = { workspace = true, features = ["std"] }
+thiserror = { workspace = true }
 
-tower                    = { workspace = true }
-rayon                    = { workspace = true }
-futures                  = { workspace = true, features = ["std"] }
+futures = { workspace = true, features = ["std"] }
+rayon = { workspace = true }
+tower = { workspace = true }
 
 [dev-dependencies]
 cuprate-test-utils = { workspace = true }
 
-tempfile           = { workspace = true }
-hex-literal        = { workspace = true }
+hex-literal = { workspace = true }
+tempfile = { workspace = true }
 
 [lints]
 workspace = true

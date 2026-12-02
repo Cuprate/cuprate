@@ -1,17 +1,17 @@
 [package]
 name = "cuprate-consensus"
 version = "0.1.0"
-edition = "2021"
-description = "A crate implementing all of Monero's consensus rules."
-license = "MIT"
 authors = ["Boog900"]
+edition = "2021"
+license = "MIT"
 repository = "https://github.com/Cuprate/cuprate/tree/main/consensus"
+description = "A crate implementing all of Monero's consensus rules."
 
 [dependencies]
-cuprate-helper              = { workspace = true, default-features = false, features = ["std", "asynch", "num"] }
-cuprate-consensus-rules     = { workspace = true, features = ["rayon"] }
-cuprate-types               = { workspace = true }
-cuprate-consensus-context   = { workspace = true }
+cuprate-consensus-context = { workspace = true }
+cuprate-consensus-rules = { workspace = true, features = ["rayon"] }
+cuprate-helper = { workspace = true, default-features = false, features = ["std", "asynch", "num"] }
+cuprate-types = { workspace = true }
 
 cfg-if = { workspace = true }
 thiserror = { workspace = true }
@@ -23,22 +23,22 @@ monero-oxide = { workspace = true, features = ["std"] }
 rayon = { workspace = true }
 thread_local = { workspace = true }
 
-indexmap = { workspace = true, features = ["std"] }
 hex = { workspace = true }
+indexmap = { workspace = true, features = ["std"] }
 rand = { workspace = true }
 
 [dev-dependencies]
+cuprate-consensus-rules = { workspace = true, features = ["proptest"] }
 cuprate-test-utils = { workspace = true }
-cuprate-consensus-rules =  { workspace = true, features = ["proptest"]}
 
-hex-literal = { workspace = true }
 curve25519-dalek = { workspace = true }
+hex-literal = { workspace = true }
 
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"]}
 futures = { workspace = true, features = ["std", "async-await"] }
-tokio-test = { workspace = true }
 proptest = { workspace = true }
 proptest-derive = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tokio-test = { workspace = true }
 
 [lints]
 workspace = true

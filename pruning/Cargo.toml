@@ -1,9 +1,9 @@
 [package]
 name = "cuprate-pruning"
 version = "0.1.0"
+authors = ["Boog900"]
 edition = "2021"
 license = "MIT"
-authors = ["Boog900"]
 
 [features]
 default = []

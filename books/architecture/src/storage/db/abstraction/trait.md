@@ -1,4 +1,5 @@
 # Trait
+
 `cuprate_database` provides a set of `trait`s that abstract over the various database backends.
 
 This allows the function signatures and behavior to stay the same but allows for swapping out databases in an easier fashion.
@@ -6,6 +7,7 @@ This allows the function signatures and behavior to stay the same but allows for
 All common behavior of the backend are encapsulated here and used instead of using the backend directly.
 
 Examples:
+
 - [`trait Env`](https://github.com/Cuprate/cuprate/blob/2ac90420c658663564a71b7ecb52d74f3c2c9d0f/database/src/env.rs)
 - [`trait {TxRo, TxRw}`](https://github.com/Cuprate/cuprate/blob/2ac90420c658663564a71b7ecb52d74f3c2c9d0f/database/src/transaction.rs)
 - [`trait {DatabaseRo, DatabaseRw}`](https://github.com/Cuprate/cuprate/blob/2ac90420c658663564a71b7ecb52d74f3c2c9d0f/database/src/database.rs)
@@ -13,6 +15,7 @@ Examples:
 For example, instead of calling `heed` or `redb`'s `get()` function directly, `DatabaseRo::get()` is called.
 
 ## Usage
+
 With a `ConcreteEnv` and a particular backend selected,
 we can now start using it alongside these traits to start
 doing database operations in a generic manner.

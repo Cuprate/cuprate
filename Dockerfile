@@ -26,7 +26,7 @@ FROM scratch
 LABEL org.opencontainers.image.source="https://github.com/Cuprate/cuprate"
 
 COPY --from=builder /passwd /etc/passwd
-COPY --from=builder /group  /etc/group
+COPY --from=builder /group /etc/group
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=builder /usr/local/bin/cuprated /usr/local/bin/cuprated
 COPY --from=builder --chown=1000:1000 /skel /home/cuprate

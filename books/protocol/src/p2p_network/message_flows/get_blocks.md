@@ -12,7 +12,7 @@ peer will then respond with [get objects response](../levin/protocol.md#notify-r
 
 ### Request Checks
 
-- The amount of blocks must be less than `100`.[^max-block-requests] 
+- The amount of blocks must be less than `100`.[^max-block-requests]
 
 ---
 

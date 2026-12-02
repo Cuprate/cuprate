@@ -1,4 +1,5 @@
 # Cuprate release check-list
+
 This is a template checklist used to track releases.
 
 The scheme for release file name is `$BINARY-$VERSION-$OS-$ARCH.$EXTENSION`, for example, `cuprated-0.0.1-linux-x64.tar.gz`.
@@ -26,9 +27,9 @@ The scheme for release file name is `$BINARY-$VERSION-$OS-$ARCH.$EXTENSION`, for
     - [ ] ARM64 macOS
     - [ ] ARM64 Linux
 - Release
-    - [ ] Add binaries to release
-    - [ ] Publish `Cuprate/user-book`
-    - [ ] Release
+  - [ ] Add binaries to release
+  - [ ] Publish `Cuprate/user-book`
+  - [ ] Release
 - Release announcements
   - [ ] Reddit
   - [ ] Matrix

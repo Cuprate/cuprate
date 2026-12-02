@@ -1,9 +1,9 @@
 [package]
 name = "cuprate-fixed-bytes"
 version = "0.1.0"
+authors = ["Boog900"]
 edition = "2021"
 license = "MIT"
-authors = ["Boog900"]
 
 [features]
 default = ["std", "serde"]
@@ -13,9 +13,9 @@ serde = ["bytes/serde", "dep:serde"]
 __not_public_32_bit = []
 
 [dependencies]
-thiserror = { workspace = true, optional = true }
 bytes = { workspace = true }
 serde = { workspace = true, features = ["derive"], optional = true }
+thiserror = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["std"] }

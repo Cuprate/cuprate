@@ -1,9 +1,12 @@
 # cuprate-benchmark
+
 Cuprate has 2 custom crates for general benchmarking:
+
 - `cuprate-benchmark`; the actual binary crate ran
 - `cuprate-benchmark-lib`; the library that other crates hook into
 
 The abstract purpose of `cuprate-benchmark` is very simple:
+
 1. Set up the benchmark
 1. Start timer
 1. Run benchmark
@@ -15,6 +18,7 @@ The abstract purpose of `cuprate-benchmark` is very simple:
 benchmark crates implement to "plug-in" to the benchmarking harness.
 
 ## Diagram
+
 A diagram displaying the relation between `cuprate-benchmark` and related crates.
 
 ```

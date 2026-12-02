@@ -1,4 +1,5 @@
 # tower::Service
+
 Both [`cuprate_blockchain`](https://doc.cuprate.org/cuprate_blockchain)
 and [`cuprate_txpool`](https://doc.cuprate.org/cuprate_txpool) provide
 `async` [`tower::Service`](https://docs.rs/tower)s that define database requests/responses.
@@ -6,6 +7,7 @@ and [`cuprate_txpool`](https://doc.cuprate.org/cuprate_txpool) provide
 The main API that other Cuprate crates use.
 
 There are 2 `tower::Service`s:
+
 1. A read service which is backed by a [`rayon::ThreadPool`](https://docs.rs/rayon)
 1. A write service which spawns a single thread to handle write requests
 
@@ -13,6 +15,7 @@ As this behavior is the same across all users of [`cuprate_database`](https://do
 it is extracted into its own crate: [`cuprate_database_service`](https://doc.cuprate.org/cuprate_database_service).
 
 ## Diagram
+
 As a recap, here is how this looks to a user of a higher-level database crate,
 `cuprate_blockchain` in this example. Starting from the lowest layer:
 

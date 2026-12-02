@@ -1,17 +1,21 @@
 # Required knowledge
 
 ## General
+
 - Rust
 - Monero
 - System design
 
 ## Components
+
 ### Storage
+
 - Embedded databases
 - LMDB
 - redb
 
 ### RPC
+
 - `axum`
 - `tower`
 - `async`
@@ -19,10 +23,12 @@
 - Epee
 
 ### Networking
+
 - `tower`
 - `tokio`
 - `async`
 - Levin
 
 ### Instrumentation
+
 - `tracing`

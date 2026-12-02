@@ -1,13 +1,13 @@
 [package]
 name = "cuprate-epee-encoding"
 version = "0.5.0"
-edition = "2021"
-license = "MIT"
 authors = ["Boog900"]
-readme = "README.md"
+edition = "2021"
 keywords = ["monero", "epee", "no-std"]
-description = "Epee binary format library."
+license = "MIT"
+readme = "README.md"
 repository = "https://github.com/Cuprate/cuprate/tree/main/net/epee-encoding"
+description = "Epee binary format library."
 
 [features]
 default = ["std"]
@@ -17,12 +17,12 @@ __not_public_32_bit = []
 
 [dependencies]
 cuprate-fixed-bytes = { workspace = true, default-features = false }
-cuprate-hex         = { workspace = true, default-features = false }
+cuprate-hex = { workspace = true, default-features = false }
 
+bytes = { workspace = true }
 paste = "1.0.15"
 ref-cast = "1.0.23"
-bytes = { workspace = true }
-thiserror = { workspace = true, optional = true}
+thiserror = { workspace = true, optional = true }
 
 [dev-dependencies]
 hex = { workspace = true, features = ["default"] }

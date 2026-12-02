@@ -1,10 +1,9 @@
 ---
 name: ❓ Question
 about: Ask a question
-title: ''
+title: ""
 labels: ["C-question"]
-assignees: ''
-
+assignees: ""
 ---
 
 <!--
@@ -12,4 +11,5 @@ Note: Please search to see if an issue already exists for this question.
 -->
 
 ## Question
+
 What question would you like to ask?

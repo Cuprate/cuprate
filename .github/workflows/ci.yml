@@ -133,11 +133,23 @@ jobs:
     strategy:
       matrix:
         os: [
-            { runner: windows-2022, name: windows, architecture: x86_64 }, # EOL = 2026-10-13 | <https://endoflife.date/windows-server>
-            { runner: macos-15, name: macos, architecture: aarch64 }, # EOL = 2027-09-16 | <https://endoflife.date/macos>
-            { runner: ubuntu-24.04, name: linux, architecture: x86_64 }, # EOL = 2029-05-31 | <https://endoflife.date/ubuntu>
-            { runner: ubuntu-24.04-arm, name: linux, architecture: aarch64 },
-          ]
+          {
+            runner: windows-2022,
+            name: windows,
+            architecture: x86_64,
+          }, # EOL = 2026-10-13 | <https://endoflife.date/windows-server>
+          {
+            runner: macos-15,
+            name: macos,
+            architecture: aarch64,
+          }, # EOL = 2027-09-16 | <https://endoflife.date/macos>
+          {
+            runner: ubuntu-24.04,
+            name: linux,
+            architecture: x86_64,
+          }, # EOL = 2029-05-31 | <https://endoflife.date/ubuntu>
+          { runner: ubuntu-24.04-arm, name: linux, architecture: aarch64 },
+        ]
 
     steps:
       - name: Checkout
@@ -193,10 +205,22 @@ jobs:
     strategy:
       matrix:
         os:
-          - { image: alpine:latest, commands: "apk update && apk add alpine-sdk cmake curl bash monero && ln -sf /usr/bin/monerod monerod" } # Alpine is a special case due to its musl libc
-          - { image: archlinux:latest, commands: "pacman -Syyu --noconfirm base-devel git cmake openssl" }
-          - { image: debian:stable, commands: "apt update && apt -y install build-essential curl cmake git pkg-config libssl-dev" }
-          - { image: fedora:latest, commands: "dnf install --assumeyes @development-tools gcc gcc-c++ cmake git openssl-devel perl-core" }
+          - {
+              image: alpine:latest,
+              commands: "apk update && apk add alpine-sdk cmake curl bash monero && ln -sf /usr/bin/monerod monerod",
+            } # Alpine is a special case due to its musl libc
+          - {
+              image: archlinux:latest,
+              commands: "pacman -Syyu --noconfirm base-devel git cmake openssl",
+            }
+          - {
+              image: debian:stable,
+              commands: "apt update && apt -y install build-essential curl cmake git pkg-config libssl-dev",
+            }
+          - {
+              image: fedora:latest,
+              commands: "dnf install --assumeyes @development-tools gcc gcc-c++ cmake git openssl-devel perl-core",
+            }
 
     steps:
       - name: Checkout
@@ -255,7 +279,14 @@ jobs:
 
     strategy:
       matrix:
-        os: [{ name: freebsd, architecture: x86_64, version: "15.1", dependencies: "cmake curl git gmake" }]
+        os: [
+          {
+            name: freebsd,
+            architecture: x86_64,
+            version: "15.1",
+            dependencies: "cmake curl git gmake",
+          },
+        ]
 
     defaults:
       run:

@@ -1,7 +1,9 @@
 # JSON field ordering
+
 When serializing JSON, `monerod` has the behavior to order key fields within a scope alphabetically.
 
 For example:
+
 ```json
 {
   "id": "0",
@@ -24,6 +26,7 @@ For example:
   }
 }
 ```
+
 In the main `{}`, `id` comes before `jsonrpc`, which comes before `result`.
 
 The same alphabetical ordering is applied to the fields within `result`.
@@ -39,13 +42,16 @@ As these are JSON maps, the ordering of fields should not matter,
 although this is something to note as the output will technically differ.
 
 ## Example incompatibility
+
 An example of where this leads to incompatibility is if specific
 line numbers are depended on to contain specific fields.
 
 For example, this will print the 10th line:
+
 ```bash
 curl http://127.0.0.1:18081/json_rpc -d '{"jsonrpc":"2.0","id":"0","method":"get_block_template","params":{"wallet_address":"44GBHzv6ZyQdJkjqZje6KLZ3xSyN1hBSFAnLP6EAqJtCRVzMzZmeXTC2AHKDS9aEDTRKmo6a6o9r9j86pYfhCWDkKjbtcns","reserve_size":60}' -H 'Content-Type: application/json' | sed -n 10p
 ```
+
 It will be `"height": 3195018` in `monerod`'s case, but may not necessarily be for Cuprate.
 
 By all means, this should not be relied upon in the first place, although it is shown as an example.

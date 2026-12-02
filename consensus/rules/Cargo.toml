@@ -1,9 +1,9 @@
 [package]
 name = "cuprate-consensus-rules"
 version = "0.1.0"
+authors = ["Boog900"]
 edition = "2021"
 license = "MIT"
-authors = ["Boog900"]
 
 [features]
 default = []
@@ -11,24 +11,24 @@ proptest = ["cuprate-types/proptest"]
 rayon = ["dep:rayon"]
 
 [dependencies]
-cuprate-constants   = { workspace = true, default-features = false, features = ["block"] }
-cuprate-helper      = { workspace = true, default-features = false, features = ["std", "cast"] }
-cuprate-types       = { workspace = true, default-features = false }
+cuprate-constants = { workspace = true, default-features = false, features = ["block"] }
 cuprate-cryptonight = { workspace = true }
+cuprate-helper = { workspace = true, default-features = false, features = ["std", "cast"] }
+cuprate-types = { workspace = true, default-features = false }
 
-monero-oxide = { workspace = true, features = ["std"] }
 curve25519-dalek = { workspace = true, features = ["alloc", "zeroize", "precomputed-tables"] }
+monero-oxide = { workspace = true, features = ["std"] }
 
 rand = { workspace = true, features = ["std", "std_rng"] }
 
-indexmap = { workspace = true, features = ["std"] }
+crypto-bigint = { workspace = true }
 hex = { workspace = true, features = ["std"] }
 hex-literal = { workspace = true }
-crypto-bigint = { workspace = true }
+indexmap = { workspace = true, features = ["std"] }
 
 cfg-if = { workspace = true }
-tracing = { workspace = true, features = ["std"] }
 thiserror = { workspace = true }
+tracing = { workspace = true, features = ["std"] }
 
 rayon = { workspace = true, optional = true }
 

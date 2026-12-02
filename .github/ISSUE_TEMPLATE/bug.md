@@ -1,10 +1,9 @@
 ---
 name: 🐞 Bug report
 about: Create a bug report
-title: ''
+title: ""
 labels: ["C-bug"]
-assignees: ''
-
+assignees: ""
 ---
 
 <!--
@@ -14,6 +13,7 @@ Notes:
 -->
 
 ## Environment
+
 Example:
 
 - OS: Windows 11
@@ -23,12 +23,15 @@ Example:
 - cuprated: v1.0.0
 
 ## Bug
+
 What is the bug?
 
 ## Expected behavior
+
 What behavior was expected to happen?
 
 ## Steps to reproduce
+
 Example:
 
 1. In this environment...
@@ -37,11 +40,13 @@ Example:
 4. See error...
 
 ## Log
+
 If possible, add any related logs to help explain the bug.
 
 Note: please remove any sensitive information from the logs (e.g. paths, IP addresses, etc).
 
 ## Screenshots
+
 If possible, add screenshots to help explain the bug.
 
 Note: please remove any sensitive information from the screenshot.

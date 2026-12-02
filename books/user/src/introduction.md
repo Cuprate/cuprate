@@ -12,19 +12,23 @@ To get started, see: [`Getting started`](./getting-started/intro.md).
 ---
 
 # FAQ
+
 Frequently asked questions about Cuprate.
 
 ## Who?
+
 Cuprate was started by [SyntheticBird45](https://github.com/SyntheticBird45) in [early 2023](https://github.com/Cuprate/cuprate/commit/2c7cb27548c727550ce4684cb31d0eafcf852c8e) and was later joined by [boog900](https://github.com/boog900), [hinto-janai](https://github.com/hinto-janai), and [other contributors](https://github.com/Cuprate/cuprate/graphs/contributors).
 
 Cuprate contributors are funded by Monero's [Community Crowdfunding System](https://ccs.getmonero.org) to work on Cuprate and occasionally `monerod`.
 
 ## Why `Cuprate` and how do releases get their names?
+
 Cuprate gets it's name from Cuprate high-temperature superconductors[1](https://en.wikipedia.org/wiki/Cuprate_superconductor) which are a family of high-temperature superconducting materials made of layers of copper oxides (CuO2) alternating with layers of other metal oxides.
 
 Cuprate releases are named after metals or metallic minerals and the metal theme is due to the program being written in the Rust programming language.[2](https://github.com/cuprate/cuprate/issues/3)
 
 ## What is `cuprated`?
+
 `monerod` is the [daemon](https://en.wikipedia.org/wiki/Daemon_(computing)) of the Monero project, the Monero node.
 
 `cuprated` is the daemon of the Cuprate project, the Cuprate node.
@@ -32,16 +36,19 @@ Cuprate releases are named after metals or metallic minerals and the metal theme
 Both operate on the same network, the Monero network, and are responsible for roughly the same tasks.
 
 For more information on the role of alternative node implementations, see:
+
 - <https://clientdiversity.org>
 - <https://bchfaq.com/knowledge-base/what-are-the-full-node-implementations-for-bitcoin-cash>
 - <https://zfnd.org/zebra-stable-release>
 
 ## Does `cuprated` replace `monerod`?
+
 No.
 
 `cuprated` cannot currently replace `monerod` in production environments. With that said, there will be practical performance benefits for users to use `cuprated` eventually.
 
 ## Is it safe to run `cuprated`?
+
 **⚠️ This project is still in development; do NOT use `cuprated` for any serious purposes ⚠️**
 
 `cuprated` is fine to run for non-serious purposes and has a similar attack surface to other network connected services.
@@ -49,9 +56,11 @@ No.
 See [`Resources`](./resources/intro.md) for information on what system resources `cuprated` will use.
 
 ## What files does `cuprated` create?
+
 See [`Resources/Disk`](./resources/disk.md).
 
 ## What can `cuprated` currently do?
+
 Cuprate's node (`cuprated`) can currently:
 
 - Sync the blockchain and transaction pool
@@ -60,16 +69,19 @@ Cuprate's node (`cuprated`) can currently:
 - Respond to certain [daemon RPC](https://www.getmonero.org/resources/developer-guides/daemon-rpc.html) requests
 
 ## How fast does `cuprated` sync?
+
 The current full verification sync timings can be up to ~10x faster than `monerod`.
 
 In real terms, 15 hour full verification syncs and ~1 hour `fast-sync` syncs have been reported on consumer hardware.
 
 ## How to see status of `cuprated`?
+
 In the terminal running `cuprated`, type `status`.
 
 Use the `help` command to see the full list of commands.
 
 ## How to tell `cuprated` is fully synced?
+
 `cuprated` emits a message when it is fully synced: `Synchronised with the network`.
 
 It also logs its block height status when syncing, for example:
@@ -79,9 +91,11 @@ It also logs its block height status when syncing, for example:
 ```
 
 ## How big is the database?
+
 As of April 14th 2026, `cuprated` uses noticeably less disk space than `monerod` (~202GB vs ~292GB).
 
 ## Is the database compatible with `monerod`?
+
 No.
 
 The database `cuprated` generates and uses cannot directly be used by `monerod` and vice versa. Supporting this is possible but there are no current plans to do so.
@@ -91,11 +105,13 @@ The database `cuprated` generates and uses cannot directly be used by `monerod` 
 Yes, although some niche wallet functions may not work. Remember Cuprate is not yet ready for critical real world use cases.
 
 ## Can `cuprated` be used with an anonymity network like Tor?
+
 Yes.
 
 Tor and [`arti`](https://arti.torproject.org) support have been integrated into `cuprated`. See [config](./config.md) for configuration options.
 
 ## What is the versioning scheme?
+
 `cuprated` is currently moving to beta (`0.x.y`).
 
 After sufficient testing and development, `cuprated` will enter stable (`x.y.z`) releases.

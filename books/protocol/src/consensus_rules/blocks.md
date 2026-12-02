@@ -43,7 +43,7 @@ The blocks `prev_id` must equal the `block hash` of the last block[^prev_id].
 The proof of work function used depends on the hard-fork[^pow-func]:
 
 | hard-fork  | PoW function   |
-|------------|----------------|
+| ---------- | -------------- |
 | 1 to 6     | CryptoNight v0 |
 | 7          | CryptoNight v1 |
 | 8 to 9     | CryptoNight v2 |

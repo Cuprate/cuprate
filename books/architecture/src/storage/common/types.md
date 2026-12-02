@@ -1,5 +1,7 @@
 # Types
+
 ## POD types
+
 Since [all types in the database are POD types](../db/serde.md), we must often
 provide mappings between outside types and the types actually stored in the database.
 
@@ -11,6 +13,7 @@ As types like `enum`s, `bool`s and `char`s cannot be cast from an integer infall
 of it inside the database with a custom type and map them when fetching the data.
 
 ## Lean types
+
 Another reason why database crates define their own types is
 to cut any unneeded data from the type.
 

@@ -1,7 +1,9 @@
 # Hot-swappable backends
+
 > See also: <https://github.com/Cuprate/cuprate/issues/209>.
 
 Using a different backend is really as simple as re-building `cuprate_database` with a different feature flag:
+
 ```bash
 # Use LMDB.
 cargo build --package cuprate-database --features heed

@@ -35,16 +35,17 @@ _Cuprate is currently a work-in-progress; documentation will be changing/unfinis
 
 Cuprate maintains various documentation books:
 
-| Book                                                            | Description                                                |
-|-----------------------------------------------------------------|------------------------------------------------------------|
-| [Monero's protocol book](https://monero-book.cuprate.org)       | Documents the Monero protocol                              |
-| [Cuprate's user book](https://user.cuprate.org)                 | Practical user-guide for using `cuprated`                  |
+| Book                                                      | Description                               |
+| --------------------------------------------------------- | ----------------------------------------- |
+| [Monero's protocol book](https://monero-book.cuprate.org) | Documents the Monero protocol             |
+| [Cuprate's user book](https://user.cuprate.org)           | Practical user-guide for using `cuprated` |
 
 ## Build
 
 To build Cuprate from source code, see <https://user.cuprate.org/getting-started/source.html>.
 
 ## Crates
+
 For a detailed list of all crates, see: <https://architecture.cuprate.org/appendix/crates.html>.
 
 For crate (library) documentation, see: <https://doc.cuprate.org>. This site holds documentation for Cuprate's crates and all dependencies. All Cuprate crates start with `cuprate_`, for example: [`cuprate_database`](https://doc.cuprate.org/cuprate_database).

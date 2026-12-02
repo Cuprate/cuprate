@@ -1,11 +1,12 @@
 # Consensus Rules
 
 This folder contains 2 crates:
+
 - `cuprate-consensus-rules` (`rules/` directory)
 - `cuprate-consensus`
 
 `cuprate-consensus-rules` contains the raw-rules and is built to be a more flexible library which requires the user
-to give the correct data and do minimal calculations. 
+to give the correct data and do minimal calculations.
 
 `cuprate-consensus` on the other hand contains multiple `tower::Service`s that handle transaction/block verification as a
 whole with a `context` service that keeps track of blockchain state. `cuprate-consensus` uses `cuprate-consensus-rules` internally.
