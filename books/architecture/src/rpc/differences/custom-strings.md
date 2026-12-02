@@ -1,4 +1,5 @@
 # Custom strings
+
 Many JSON response fields contain strings with custom messages.
 
 This may be error messages, status, etc.

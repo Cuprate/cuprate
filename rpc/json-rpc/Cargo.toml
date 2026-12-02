@@ -1,13 +1,13 @@
 [package]
 name        = "cuprate-json-rpc"
 version     = "0.0.0"
-edition     = "2021"
-description = "JSON-RPC 2.0 implementation"
-license     = "MIT"
 authors     = ["hinto-janai"]
-repository  = "https://github.com/Cuprate/cuprate/tree/main/rpc/json-rpc"
-keywords    = ["json", "rpc"]
 categories  = ["encoding"]
+edition     = "2021"
+keywords    = ["json", "rpc"]
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/rpc/json-rpc"
+description = "JSON-RPC 2.0 implementation"
 
 [features]
 

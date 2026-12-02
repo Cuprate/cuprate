@@ -16,4 +16,3 @@ to reduce the maintenance burden.
 - [New Transactions](./message_flows/new_transactions.md)
 - [Chain Sync](./message_flows/chain_sync.md)
 - [Get Blocks](./message_flows/get_blocks.md)
-

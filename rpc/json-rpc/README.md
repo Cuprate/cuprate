@@ -1,7 +1,9 @@
 # `json-rpc`
+
 JSON-RPC 2.0 types and (de)serialization.
 
 ## What
+
 This crate implements the [JSON-RPC 2.0 specification](https://www.jsonrpc.org/specification)
 for usage in [Cuprate](https://github.com/Cuprate/cuprate).
 
@@ -12,6 +14,7 @@ necessarily a general purpose implementation of the specification
 This crate expects you to read the brief JSON-RPC 2.0 specification for context.
 
 ## Batching
+
 This crate does not have any types for [JSON-RPC 2.0 batching](https://www.jsonrpc.org/specification#batch).
 
 This is because `monerod` does not support this,
@@ -20,7 +23,9 @@ as such, neither does Cuprate.
 TODO: citation needed on `monerod` not supporting batching.
 
 ## Request changes
+
 [JSON-RPC 2.0's `Request` object](https://www.jsonrpc.org/specification#request_object) usually contains these 2 fields:
+
 - `method`
 - `params`
 
@@ -76,11 +81,13 @@ This is how the method/param types are done in Cuprate.
 For reasoning, see: <https://github.com/Cuprate/cuprate/pull/146#issuecomment-2145734838>.
 
 ## Serialization changes
+
 This crate's serialized field order slightly differs compared to `monerod`.
 
 `monerod`'s JSON objects are serialized in alphabetically order, where as this crate serializes the fields in their defined order (due to [`serde`]).
 
 With that said, parsing should be not affected at all since a key-value map is used:
+
 ```rust
 # use pretty_assertions::assert_eq;
 use cuprate_json_rpc::{Id, Response};
@@ -137,15 +144,17 @@ r#"{
 ```
 
 ## Compared to other implementations
+
 A quick table showing some small differences between this crate and other JSON-RPC 2.0 implementations.
 
-| Implementation | Allows any case for key fields excluding `method/params` | Allows unknown fields in main `{}`, and response/request objects | Allows overwriting previous values upon duplicate fields (except [`Response`]'s `result/error` field) |
-|---|---|---|---|
-| [`monerod`](https://github.com/monero-project/monero) | ✅ | ✅ | ✅
-| [`jsonrpsee`](https://docs.rs/jsonrpsee) | ❌ | ✅ | ❌
-| This crate | ❌ | ✅ | ✅
+| Implementation                                        | Allows any case for key fields excluding `method/params` | Allows unknown fields in main `{}`, and response/request objects | Allows overwriting previous values upon duplicate fields (except [`Response`]'s `result/error` field) |
+| ----------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`monerod`](https://github.com/monero-project/monero) | ✅                                                       | ✅                                                               | ✅                                                                                                    |
+| [`jsonrpsee`](https://docs.rs/jsonrpsee)              | ❌                                                       | ✅                                                               | ❌                                                                                                    |
+| This crate                                            | ❌                                                       | ✅                                                               | ✅                                                                                                    |
 
 Allows any case for key fields excluding `method/params`:
+
 ```rust
 # use cuprate_json_rpc::Response;
 # use serde_json::from_str;
@@ -160,6 +169,7 @@ assert_eq!(format!("{err}"), "missing field `jsonrpc` at line 1 column 40");
 ```
 
 Allows unknown fields in main `{}`, and response/request objects:
+
 ```rust
 # use cuprate_json_rpc::Response;
 # use serde_json::from_str;
@@ -175,6 +185,7 @@ from_str::<Response<String>>(&json).unwrap();
 ```
 
 Allows overwriting previous values upon duplicate fields (except [`Response`]'s `result/error` field)
+
 ```rust
 # use cuprate_json_rpc::{Id, Response};
 # use serde_json::from_str;

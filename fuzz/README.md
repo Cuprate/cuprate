@@ -1,6 +1,6 @@
- # Fuzz Tests
- 
-This folder contains the fuzz tests for crates that make up `cuprated`. To run you will need Rust and `cargo-fuzz` 
+# Fuzz Tests
+
+This folder contains the fuzz tests for crates that make up `cuprated`. To run you will need Rust and `cargo-fuzz`
 installed, the instructions for installing `cargo-fuzz` can be found here: https://rust-fuzz.github.io/book/cargo-fuzz/setup.html.
 
 Once you have `cargo-fuzz` and have switched to the nightly compiler, you can list the possible targets with:
@@ -33,10 +33,10 @@ Then add an entry in `Cargo.toml`, for example:
 
 ```toml
 [[bin]]
-name = "oxide_tx"
-path = "fuzz_targets/oxide_tx.rs"
-test = false
-doc = false
+name  = "oxide_tx"
+path  = "fuzz_targets/oxide_tx.rs"
+test  = false
+doc   = false
 bench = false
 ```
 

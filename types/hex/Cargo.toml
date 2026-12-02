@@ -1,12 +1,12 @@
 [package]
 name        = "cuprate-hex"
 version     = "0.0.0"
-edition     = "2021"
-description = "Cuprate's hexadecimal data types"
-license     = "MIT"
 authors     = ["hinto-janai"]
-repository  = "https://github.com/Cuprate/cuprate/tree/main/types"
+edition     = "2021"
 keywords    = ["cuprate", "hex"]
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/types"
+description = "Cuprate's hexadecimal data types"
 
 [features]
 default = []

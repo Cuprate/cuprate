@@ -1,4 +1,5 @@
 # Multimap
+
 `cuprate_database` does not currently have an abstraction for [multimap tables](https://en.wikipedia.org/wiki/Multimap).
 
 All tables are single maps of keys to values.

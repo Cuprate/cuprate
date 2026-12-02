@@ -1,4 +1,5 @@
 # Building from source
+
 To build `cuprated` from source you will need:
 
 - `git`
@@ -7,6 +8,7 @@ To build `cuprated` from source you will need:
 - Certain system dependencies
 
 To install Rust, follow [these instructions](https://www.rust-lang.org/learn/get-started) or run:
+
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
@@ -14,6 +16,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 <!-- TODO: Windows build instruction -->
 
 ## Linux
+
 Install the required system dependencies:
 
 ```bash
@@ -38,6 +41,7 @@ cargo build --release --package cuprated
 The built `cuprated` binary should be located at `target/release/cuprated`.
 
 ## macOS
+
 Install [Homebrew](https://brew.sh):
 
 ```bash
@@ -45,6 +49,7 @@ Install [Homebrew](https://brew.sh):
 ```
 
 Install the required system dependencies:
+
 ```bash
 brew install cmake
 ```

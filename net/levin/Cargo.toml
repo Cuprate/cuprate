@@ -1,11 +1,11 @@
 [package]
-name = "cuprate-levin"
-version = "0.1.0"
-edition = "2021"
+name        = "cuprate-levin"
+version     = "0.1.0"
+authors     = ["Boog900"]
+edition     = "2021"
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/net/levin"
 description = "A crate for working with the Levin protocol in Rust."
-license = "MIT"
-authors = ["Boog900"]
-repository = "https://github.com/Cuprate/cuprate/tree/main/net/levin"
 
 [features]
 default = []
@@ -14,22 +14,22 @@ tracing = ["dep:tracing", "tokio-util/tracing"]
 [dependencies]
 cuprate-helper = { workspace = true, default-features = false, features = ["cast"] }
 
-cfg-if = { workspace = true }
-thiserror = { workspace = true }
-bytes = { workspace = true, features = ["std"] }
-bitflags = { workspace = true }
-tokio-util = { workspace = true, features = ["codec"]}
+bitflags   = { workspace = true }
+bytes      = { workspace = true, features = ["std"] }
+cfg-if     = { workspace = true }
+thiserror  = { workspace = true }
+tokio-util = { workspace = true, features = ["codec"] }
 
 tracing = { workspace = true, features = ["std"], optional = true }
 
 arbitrary = { workspace = true, features = ["derive"], optional = true }
 
 [dev-dependencies]
-proptest = { workspace = true }
-rand = { workspace = true, features = ["std", "std_rng"] }
-tokio-util = { workspace = true, features = ["io-util"]}
-tokio = { workspace = true, features = ["full"] }
-futures = { workspace = true, features = ["std"] }
+futures    = { workspace = true, features = ["std"] }
+proptest   = { workspace = true }
+rand       = { workspace = true, features = ["std", "std_rng"] }
+tokio      = { workspace = true, features = ["full"] }
+tokio-util = { workspace = true, features = ["io-util"] }
 
 [lints]
 workspace = true

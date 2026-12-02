@@ -1,12 +1,11 @@
 [package]
-name = "cuprate-helper"
-version = "0.1.0"
-edition = "2021"
+name        = "cuprate-helper"
+version     = "0.1.0"
+authors     = ["hinto-janai <hinto.janai@protonmail.com>", "Boog900"]
+edition     = "2021"
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/consensus"
 description = "Helper functions used around Cuprate."
-license = "MIT"
-authors = ["hinto-janai <hinto.janai@protonmail.com>", "Boog900"]
-repository = "https://github.com/Cuprate/cuprate/tree/main/consensus"
-
 
 [features]
 # All features off by default.
@@ -37,7 +36,7 @@ futures          = { workspace = true, optional = true, features = ["std"] }
 monero-oxide     = { workspace = true, optional = true }
 rayon            = { workspace = true, optional = true }
 
-serde            = { workspace = true, optional = true, features = ["derive"] }
+serde = { workspace = true, optional = true, features = ["derive"] }
 
 # This is kinda a stupid work around.
 # [thread] needs to activate one of these libs (windows|libc)
@@ -48,9 +47,9 @@ target_os_lib = { package = "windows", version = ">=0.51", features = ["Win32_Sy
 target_os_lib = { package = "libc", version = "0.2", optional = true }
 
 [dev-dependencies]
-tokio            = { workspace = true, features = ["full"] }
 curve25519-dalek = { workspace = true }
-proptest          = { workspace = true }
+proptest         = { workspace = true }
+tokio            = { workspace = true, features = ["full"] }
 
 [lints]
 workspace = true

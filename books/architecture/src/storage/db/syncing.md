@@ -1,4 +1,5 @@
 # Syncing
+
 `cuprate_database`'s database has 5 disk syncing modes.
 
 1. `FastThenSafe`

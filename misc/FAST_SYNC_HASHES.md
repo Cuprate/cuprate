@@ -1,4 +1,5 @@
 # Fast sync hashes
+
 Cuprate has a binary that generates `fast-sync` hashes and puts them into a JSON file - this file is then used by `cuprated`.
 
 The code that does so is located at [`consensus/fast-sync`](https://github.com/Cuprate/cuprate/blob/main/consensus/fast-sync).
@@ -6,14 +7,17 @@ The code that does so is located at [`consensus/fast-sync`](https://github.com/C
 To create the hashes, you need a fully synced database generated from `cuprated`.
 
 After that, build the binary that generates `fast-sync` hashes:
+
 ```bash
 cargo build --release --package cuprate-fast-sync
 ```
 
 Run the binary:
+
 ```bash
 ./target/release/create-fs-file --height $HEIGHT
 ```
+
 where `$HEIGHT` is the top blockchain height.
 
 The generated `fast_sync_hashes.json` file should be in the current directory.

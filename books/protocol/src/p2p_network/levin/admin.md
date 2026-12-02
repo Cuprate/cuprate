@@ -17,14 +17,14 @@ ID: `1001`[^handshake-id]
 #### Request [^handshake-req] { #handshake-request }
 
 | Fields         | Type                                                  | Description                          |
-|----------------|-------------------------------------------------------|--------------------------------------|
+| -------------- | ----------------------------------------------------- | ------------------------------------ |
 | `node_data`    | [basic node data](../common_types.md#basic-node-data) | Static information about our node    |
 | `payload_data` | [core sync data](../common_types.md#core-sync-data)   | Information on the node's sync state |
 
 #### Response [^handshake-res] { #handshake-response }
 
 | Fields               | Type                                                                     | Description                             |
-|----------------------|--------------------------------------------------------------------------|-----------------------------------------|
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
 | `node_data`          | [basic node data](../common_types.md#basic-node-data)                    | Static information about our node       |
 | `payload_data`       | [core sync data](../common_types.md#core-sync-data)                      | Information on the node's sync state    |
 | `local_peerlist_new` | A Vec of [peer list entry base](../common_types.md#peer-list-entry-base) | A list of peers in the node's peer list |
@@ -42,7 +42,7 @@ ID: `1002`[^timed-sync-id]
 #### Response [^timed-sync-res] { #timed-sync-response }
 
 | Fields               | Type                                                                     | Description                             |
-|----------------------|--------------------------------------------------------------------------|-----------------------------------------|
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
 | `payload_data`       | [core sync data](../common_types.md#core-sync-data)                      | Information on the node's sync state    |
 | `local_peerlist_new` | A Vec of [peer list entry base](../common_types.md#peer-list-entry-base) | A list of peers in the node's peer list |
 
