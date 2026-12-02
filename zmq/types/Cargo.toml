@@ -1,20 +1,20 @@
 [package]
-name = "cuprate-zmq-types"
-version = "0.1.0"
-authors = ["dimalinux"]
-edition = "2021"
-license = "MIT"
-repository = "https://github.com/Cuprate/cuprate/tree/main/zmq/types"
+name        = "cuprate-zmq-types"
+version     = "0.1.0"
+authors     = ["dimalinux"]
+edition     = "2021"
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/zmq/types"
 description = "Types for the ZMQ Pub/Sub API"
 
 [dependencies]
 cuprate-hex = { workspace = true }
-hex = { workspace = true, features = ["std", "serde"] }
-serde = { workspace = true, features = ["derive"] }
+hex         = { workspace = true, features = ["std", "serde"] }
+serde       = { workspace = true, features = ["derive"] }
 
 [dev-dependencies]
 assert-json-diff = "2.0.2"
-serde_json = { workspace = true, features = ["std"] }
+serde_json       = { workspace = true, features = ["std"] }
 
 [lints]
 workspace = true

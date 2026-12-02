@@ -1,49 +1,43 @@
 [package]
-name = "cuprate-rpc-types"
-version = "0.0.0"
-authors = ["hinto-janai"]
-edition = "2021"
-keywords = ["cuprate", "rpc", "types", "monero"]
-license = "MIT"
-repository = "https://github.com/Cuprate/cuprate/tree/main/rpc/types"
+name        = "cuprate-rpc-types"
+version     = "0.0.0"
+authors     = ["hinto-janai"]
+edition     = "2021"
+keywords    = ["cuprate", "rpc", "types", "monero"]
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/rpc/types"
 description = "Monero RPC types"
 
 [features]
-default = ["serde", "epee"]
-serde = ["dep:serde", "dep:serde_json", "dep:monero-oxide", "cuprate-fixed-bytes/serde", "cuprate-types/serde"]
-epee = ["dep:cuprate-epee-encoding", "dep:monero-oxide", "cuprate-types/epee"]
-from = [
-  "dep:cuprate-helper",
-  "cuprate-helper/map",
-  "cuprate-helper/fmt",
-  "dep:cuprate-p2p-core",
-  "dep:hex",
-]
+default             = ["serde", "epee"]
+serde               = ["dep:serde", "dep:serde_json", "dep:monero-oxide", "cuprate-fixed-bytes/serde", "cuprate-types/serde"]
+epee                = ["dep:cuprate-epee-encoding", "dep:monero-oxide", "cuprate-types/epee"]
+from                = ["dep:cuprate-helper", "cuprate-helper/map", "cuprate-helper/fmt", "dep:cuprate-p2p-core", "dep:hex"]
 __not_public_32_bit = ["getrandom"]
 
 [dependencies]
 cuprate-epee-encoding = { workspace = true, optional = true }
-cuprate-fixed-bytes = { workspace = true }
-cuprate-helper = { workspace = true, optional = true, default-features = false }
-cuprate-hex = { workspace = true }
-cuprate-p2p-core = { workspace = true, optional = true, default-features = false }
-cuprate-types = { workspace = true, default-features = false, features = ["rpc", "json"] }
+cuprate-fixed-bytes   = { workspace = true }
+cuprate-helper        = { workspace = true, optional = true, default-features = false }
+cuprate-hex           = { workspace = true }
+cuprate-p2p-core      = { workspace = true, optional = true, default-features = false }
+cuprate-types         = { workspace = true, default-features = false, features = ["rpc", "json"] }
 
-hex = { workspace = true, optional = true }
+hex          = { workspace = true, optional = true }
 monero-oxide = { workspace = true, features = ["std"], optional = true }
-paste = { workspace = true }
-serde = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true, features = ["std"] }
+paste        = { workspace = true }
+serde        = { workspace = true, optional = true }
+serde_json   = { workspace = true, optional = true, features = ["std"] }
 
 getrandom = { version = "0.2", optional = true, features = ["js"] }
 
 [dev-dependencies]
 cuprate-test-utils = { workspace = true }
 
-hex-literal = { workspace = true }
+hex-literal       = { workspace = true }
 pretty_assertions = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
+serde             = { workspace = true }
+serde_json        = { workspace = true }
 
 [lints]
 workspace = true

@@ -1,36 +1,29 @@
 [package]
-name = "cuprate-p2p-transport"
+name    = "cuprate-p2p-transport"
 version = "0.1.0"
 authors = ["SyntheticBird"]
 edition = "2021"
 license = "MIT"
 
 [features]
-arti = ["arti-client", "tor-config-path", "tor-cell", "tor-hsservice", "tor-proto", "tor-rtcompat"]
+arti   = ["arti-client", "tor-config-path", "tor-cell", "tor-hsservice", "tor-proto", "tor-rtcompat"]
 static = ["arti", "arti-client/static"]
 
 [dependencies]
 cuprate-p2p-core = { workspace = true }
-cuprate-wire = { workspace = true }
+cuprate-wire     = { workspace = true }
 
-arti-client = { workspace = true, features = [
-  "tokio",
-  "rustls",
-  "onion-service-client",
-  "onion-service-service",
-  "experimental-api",
-  "static-sqlite",
-], optional = true }
-async-trait = { workspace = true }
-futures = { workspace = true }
-tokio = { workspace = true, features = ["net"] }
-tokio-socks = { workspace = true, features = ["tokio"] }
-tokio-util = { workspace = true, features = ["codec"] }
-tor-cell = { workspace = true, optional = true }
+arti-client     = { workspace = true, features = ["tokio", "rustls", "onion-service-client", "onion-service-service", "experimental-api", "static-sqlite"], optional = true }
+async-trait     = { workspace = true }
+futures         = { workspace = true }
+tokio           = { workspace = true, features = ["net"] }
+tokio-socks     = { workspace = true, features = ["tokio"] }
+tokio-util      = { workspace = true, features = ["codec"] }
+tor-cell        = { workspace = true, optional = true }
 tor-config-path = { workspace = true, optional = true }
-tor-hsservice = { workspace = true, optional = true }
-tor-proto = { workspace = true, optional = true }
-tor-rtcompat = { workspace = true, optional = true }
+tor-hsservice   = { workspace = true, optional = true }
+tor-proto       = { workspace = true, optional = true }
+tor-rtcompat    = { workspace = true, optional = true }
 
 [lints]
 workspace = true

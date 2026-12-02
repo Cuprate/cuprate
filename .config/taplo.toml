@@ -1,0 +1,20 @@
+# Taplo configuration: <https://taplo.tamasfe.dev/configuration/formatter-options.html>
+#
+# - `=` aligned within each table (e.g. in dependency lists)
+# - no aggressive array reflowing / reordering
+# - tab indentation for `Cargo.toml`, `typos.toml` and `clippy.toml`
+[formatting]
+align_entries         = true
+align_comments        = true
+indent_string         = "    "
+array_trailing_comma  = false
+array_auto_expand     = false
+array_auto_collapse   = true
+reorder_keys          = false
+reorder_arrays        = false
+reorder_inline_tables = false
+
+[[rule]]
+include = ["../**/Cargo.toml", "../typos.toml", "../clippy.toml", "../deny.toml"]
+[rule.formatting]
+indent_string = "\t"

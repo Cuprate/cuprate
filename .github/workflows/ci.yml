@@ -61,11 +61,18 @@ jobs:
   #
   # `cargo fmt` handles Rust code (see `fmt`), while `dprint` handles
   # markdown, JSON, TOML, YAML, Dockerfiles, shell, etc.
+  #
+  # TOML is formatted through `taplo`, configured by `.taplo.toml`
+  # (see `.config/dprint.json`), so it needs to be installed.
   dprint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install taplo
+        uses: taiki-e/install-action@v2
+        with:
+          tool: taplo@0.10.0
       - name: Format
         uses: dprint/check@v2
         with:

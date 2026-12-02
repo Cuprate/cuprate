@@ -7,5 +7,5 @@ fail-fast = false
 serial-integration = { max-threads = 1 }
 
 [[profile.default.overrides]]
-filter = "test(monerod)"
+filter     = "test(monerod)"
 test-group = "serial-integration"

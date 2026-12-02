@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-fuzz"
+name    = "cuprate-fuzz"
 version = "0.0.0"
 edition = "2021"
 license = "MIT"
@@ -11,55 +11,55 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 
-cuprate-cryptonight = { workspace = true }
+cuprate-cryptonight   = { workspace = true }
 cuprate-epee-encoding = { workspace = true, features = ["std"] }
-cuprate-levin = { workspace = true, features = ["arbitrary"] }
-cuprate-wire = { workspace = true, features = ["arbitrary"] }
+cuprate-levin         = { workspace = true, features = ["arbitrary"] }
+cuprate-wire          = { workspace = true, features = ["arbitrary"] }
 
-bytes = { workspace = true }
+bytes        = { workspace = true }
 monero-oxide = { workspace = true }
-tokio-util = { workspace = true }
+tokio-util   = { workspace = true }
 
 [[bin]]
-name = "epee_encoding"
-path = "fuzz_targets/epee_encoding.rs"
-test = false
-doc = false
+name  = "epee_encoding"
+path  = "fuzz_targets/epee_encoding.rs"
+test  = false
+doc   = false
 bench = false
 
 [[bin]]
-name = "epee_p2p_messages"
-path = "fuzz_targets/epee_p2p_messages.rs"
-test = false
-doc = false
+name  = "epee_p2p_messages"
+path  = "fuzz_targets/epee_p2p_messages.rs"
+test  = false
+doc   = false
 bench = false
 
 [[bin]]
-name = "cryptonight"
-path = "fuzz_targets/cryptonight.rs"
-test = false
-doc = false
+name  = "cryptonight"
+path  = "fuzz_targets/cryptonight.rs"
+test  = false
+doc   = false
 bench = false
 
 [[bin]]
-name = "levin_codec"
-path = "fuzz_targets/levin_codec.rs"
-test = false
-doc = false
+name  = "levin_codec"
+path  = "fuzz_targets/levin_codec.rs"
+test  = false
+doc   = false
 bench = false
 
 [[bin]]
-name = "oxide_block"
-path = "fuzz_targets/oxide_block.rs"
-test = false
-doc = false
+name  = "oxide_block"
+path  = "fuzz_targets/oxide_block.rs"
+test  = false
+doc   = false
 bench = false
 
 [[bin]]
-name = "oxide_tx"
-path = "fuzz_targets/oxide_tx.rs"
-test = false
-doc = false
+name  = "oxide_tx"
+path  = "fuzz_targets/oxide_tx.rs"
+test  = false
+doc   = false
 bench = false
 
 [lints]

@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-p2p-core"
+name    = "cuprate-p2p-core"
 version = "0.1.0"
 authors = ["Boog900"]
 edition = "2021"
@@ -7,26 +7,26 @@ license = "MIT"
 
 [features]
 default = ["borsh"]
-borsh = ["dep:borsh", "cuprate-pruning/borsh"]
+borsh   = ["dep:borsh", "cuprate-pruning/borsh"]
 
 [dependencies]
-cuprate-helper = { workspace = true, features = ["asynch"], default-features = false }
+cuprate-helper  = { workspace = true, features = ["asynch"], default-features = false }
 cuprate-pruning = { workspace = true }
-cuprate-types = { workspace = true }
-cuprate-wire = { workspace = true, features = ["tracing"] }
+cuprate-types   = { workspace = true }
+cuprate-wire    = { workspace = true, features = ["tracing"] }
 
-async-trait = { workspace = true }
-futures = { workspace = true, features = ["std"] }
-tokio = { workspace = true, features = ["net", "sync", "macros", "time", "rt", "rt-multi-thread", "io-util"] }
+async-trait  = { workspace = true }
+futures      = { workspace = true, features = ["std"] }
+tokio        = { workspace = true, features = ["net", "sync", "macros", "time", "rt", "rt-multi-thread", "io-util"] }
 tokio-stream = { workspace = true, features = ["sync"] }
-tokio-util = { workspace = true, features = ["codec"] }
-tower = { workspace = true, features = ["util", "tracing", "make"] }
+tokio-util   = { workspace = true, features = ["codec"] }
+tower        = { workspace = true, features = ["util", "tracing", "make"] }
 
-cfg-if = { workspace = true }
+cfg-if      = { workspace = true }
 hex-literal = { workspace = true }
-rand = { workspace = true, features = ["std", "std_rng"] }
-thiserror = { workspace = true }
-tracing = { workspace = true, features = ["std", "attributes"] }
+rand        = { workspace = true, features = ["std", "std_rng"] }
+thiserror   = { workspace = true }
+tracing     = { workspace = true, features = ["std", "attributes"] }
 
 hex = { workspace = true }
 
@@ -35,7 +35,7 @@ borsh = { workspace = true, features = ["derive", "std"], optional = true }
 [dev-dependencies]
 cuprate-test-utils = { workspace = true }
 
-hex = { workspace = true, features = ["std"] }
+hex        = { workspace = true, features = ["std"] }
 tokio-test = { workspace = true }
 
 [lints]

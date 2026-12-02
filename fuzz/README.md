@@ -33,10 +33,10 @@ Then add an entry in `Cargo.toml`, for example:
 
 ```toml
 [[bin]]
-name = "oxide_tx"
-path = "fuzz_targets/oxide_tx.rs"
-test = false
-doc = false
+name  = "oxide_tx"
+path  = "fuzz_targets/oxide_tx.rs"
+test  = false
+doc   = false
 bench = false
 ```
 

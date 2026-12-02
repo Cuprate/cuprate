@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-fixed-bytes"
+name    = "cuprate-fixed-bytes"
 version = "0.1.0"
 authors = ["Boog900"]
 edition = "2021"
@@ -7,14 +7,14 @@ license = "MIT"
 
 [features]
 default = ["std", "serde"]
-std = ["bytes/std", "dep:thiserror"]
-serde = ["bytes/serde", "dep:serde"]
+std     = ["bytes/std", "dep:thiserror"]
+serde   = ["bytes/serde", "dep:serde"]
 
 __not_public_32_bit = []
 
 [dependencies]
-bytes = { workspace = true }
-serde = { workspace = true, features = ["derive"], optional = true }
+bytes     = { workspace = true }
+serde     = { workspace = true, features = ["derive"], optional = true }
 thiserror = { workspace = true, optional = true }
 
 [dev-dependencies]

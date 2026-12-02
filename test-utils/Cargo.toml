@@ -1,31 +1,31 @@
 [package]
-name = "cuprate-test-utils"
+name    = "cuprate-test-utils"
 version = "0.1.0"
 authors = ["Boog900", "hinto-janai"]
 edition = "2021"
 license = "MIT"
 
 [dependencies]
-cuprate-helper = { workspace = true, features = ["map", "tx"] }
+cuprate-helper   = { workspace = true, features = ["map", "tx"] }
 cuprate-p2p-core = { workspace = true, features = ["borsh"] }
-cuprate-types = { workspace = true }
-cuprate-wire = { workspace = true }
+cuprate-types    = { workspace = true }
+cuprate-wire     = { workspace = true }
 
-async-trait = { workspace = true }
-borsh = { workspace = true, features = ["derive"] }
-hex = { workspace = true }
-hex-literal = { workspace = true }
-monero-daemon-rpc = { workspace = true, features = ["std"] }
-monero-oxide = { workspace = true, features = ["std"] }
+async-trait               = { workspace = true }
+borsh                     = { workspace = true, features = ["derive"] }
+hex                       = { workspace = true }
+hex-literal               = { workspace = true }
+monero-daemon-rpc         = { workspace = true, features = ["std"] }
+monero-oxide              = { workspace = true, features = ["std"] }
 monero-simple-request-rpc = { workspace = true }
-paste = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-tempfile = { workspace = true }
-tokio = { workspace = true, features = ["full"] }
+paste                     = { workspace = true }
+serde                     = { workspace = true }
+serde_json                = { workspace = true }
+tempfile                  = { workspace = true }
+tokio                     = { workspace = true, features = ["full"] }
 
 [dev-dependencies]
-hex = { workspace = true }
+hex               = { workspace = true }
 pretty_assertions = { workspace = true }
 
 [lints]

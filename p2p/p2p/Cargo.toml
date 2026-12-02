@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-p2p"
+name    = "cuprate-p2p"
 version = "0.1.0"
 authors = ["Boog900"]
 edition = "2021"
@@ -8,37 +8,37 @@ license = "MIT"
 [dependencies]
 cuprate-address-book = { workspace = true }
 cuprate-async-buffer = { workspace = true }
-cuprate-constants = { workspace = true }
-cuprate-fixed-bytes = { workspace = true }
-cuprate-helper = { workspace = true, features = ["asynch"], default-features = false }
-cuprate-p2p-core = { workspace = true, features = ["borsh"] }
-cuprate-pruning = { workspace = true }
-cuprate-types = { workspace = true, default-features = false }
-cuprate-wire = { workspace = true }
+cuprate-constants    = { workspace = true }
+cuprate-fixed-bytes  = { workspace = true }
+cuprate-helper       = { workspace = true, features = ["asynch"], default-features = false }
+cuprate-p2p-core     = { workspace = true, features = ["borsh"] }
+cuprate-pruning      = { workspace = true }
+cuprate-types        = { workspace = true, default-features = false }
+cuprate-wire         = { workspace = true }
 
 monero-oxide = { workspace = true, features = ["std"] }
 
-futures = { workspace = true, features = ["std"] }
-indexmap = { workspace = true, features = ["std"] }
-pin-project = { workspace = true }
-rayon = { workspace = true }
-tokio = { workspace = true, features = ["rt", "rt-multi-thread"] }
+futures      = { workspace = true, features = ["std"] }
+indexmap     = { workspace = true, features = ["std"] }
+pin-project  = { workspace = true }
+rayon        = { workspace = true }
+tokio        = { workspace = true, features = ["rt", "rt-multi-thread"] }
 tokio-stream = { workspace = true, features = ["sync", "time"] }
-tokio-util = { workspace = true }
-tower = { workspace = true, features = ["buffer"] }
+tokio-util   = { workspace = true }
+tower        = { workspace = true, features = ["buffer"] }
 
-borsh = { workspace = true, features = ["derive", "std"] }
-bytes = { workspace = true, features = ["std"] }
-rand = { workspace = true, features = ["std", "std_rng"] }
+borsh      = { workspace = true, features = ["derive", "std"] }
+bytes      = { workspace = true, features = ["std"] }
+rand       = { workspace = true, features = ["std", "std_rng"] }
 rand_distr = { workspace = true, features = ["std"] }
-thiserror = { workspace = true }
-tracing = { workspace = true, features = ["std", "attributes"] }
+thiserror  = { workspace = true }
+tracing    = { workspace = true, features = ["std", "attributes"] }
 
 [dev-dependencies]
 cuprate-test-utils = { workspace = true }
-indexmap = { workspace = true }
-proptest = { workspace = true }
-tokio-test = { workspace = true }
+indexmap           = { workspace = true }
+proptest           = { workspace = true }
+tokio-test         = { workspace = true }
 
 [lints]
 workspace = true

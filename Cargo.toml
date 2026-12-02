@@ -1,55 +1,55 @@
 [workspace]
 resolver = "3"
 members = [
-  # Binaries
-  "binaries/cuprated",
+    # Binaries
+    "binaries/cuprated",
 
-  # Consensus
-  "consensus",
-  "consensus/context",
-  "consensus/fast-sync",
-  "consensus/rules",
+    # Consensus
+    "consensus",
+    "consensus/context",
+    "consensus/fast-sync",
+    "consensus/rules",
 
-  # Net
-  "net/epee-encoding",
-  "net/levin",
-  "net/wire",
+    # Net
+    "net/epee-encoding",
+    "net/levin",
+    "net/wire",
 
-  # P2P
-  "p2p/address-book",
-  "p2p/async-buffer",
-  "p2p/bucket",
-  "p2p/dandelion-tower",
-  "p2p/p2p",
-  "p2p/p2p-core",
-  "p2p/p2p-transport",
+    # P2P
+    "p2p/address-book",
+    "p2p/async-buffer",
+    "p2p/bucket",
+    "p2p/dandelion-tower",
+    "p2p/p2p",
+    "p2p/p2p-core",
+    "p2p/p2p-transport",
 
-  # Storage
-  "storage/blockchain",
-  "storage/txpool",
+    # Storage
+    "storage/blockchain",
+    "storage/txpool",
 
-  # Types
-  "types/fixed-bytes",
-  "types/hex",
-  "types/types",
+    # Types
+    "types/fixed-bytes",
+    "types/hex",
+    "types/types",
 
-  # RPC
-  "rpc/interface",
-  "rpc/json-rpc",
-  "rpc/types",
+    # RPC
+    "rpc/interface",
+    "rpc/json-rpc",
+    "rpc/types",
 
-  # ZMQ
-  "zmq/types",
+    # ZMQ
+    "zmq/types",
 
-  # Misc
-  "constants",
-  "cryptonight",
-  "helper",
-  "pruning",
-  "test-utils",
+    # Misc
+    "constants",
+    "cryptonight",
+    "helper",
+    "pruning",
+    "test-utils",
 
-  # Fuzz
-  "fuzz",
+    # Fuzz
+    "fuzz"
 ]
 
 # Windows is a pain, so instead of making the fuzz tests work on windows, we just don't build the fuzz target on windows.
@@ -58,63 +58,63 @@ members = [
 #
 # Remember to update this if you add any new crates!
 default-members = [
-  # Binaries
-  "binaries/cuprated",
+    # Binaries
+    "binaries/cuprated",
 
-  # Consensus
-  "consensus",
-  "consensus/context",
-  "consensus/fast-sync",
-  "consensus/rules",
+    # Consensus
+    "consensus",
+    "consensus/context",
+    "consensus/fast-sync",
+    "consensus/rules",
 
-  # Net
-  "net/epee-encoding",
-  "net/levin",
-  "net/wire",
+    # Net
+    "net/epee-encoding",
+    "net/levin",
+    "net/wire",
 
-  # P2P
-  "p2p/p2p",
-  "p2p/p2p-core",
-  "p2p/bucket",
-  "p2p/dandelion-tower",
-  "p2p/async-buffer",
-  "p2p/address-book",
+    # P2P
+    "p2p/p2p",
+    "p2p/p2p-core",
+    "p2p/bucket",
+    "p2p/dandelion-tower",
+    "p2p/async-buffer",
+    "p2p/address-book",
 
-  # Storage
-  "storage/blockchain",
-  "storage/txpool",
+    # Storage
+    "storage/blockchain",
+    "storage/txpool",
 
-  # Types
-  "types/types",
-  "types/hex",
-  "types/fixed-bytes",
+    # Types
+    "types/types",
+    "types/hex",
+    "types/fixed-bytes",
 
-  # RPC
-  "rpc/json-rpc",
-  "rpc/types",
-  "rpc/interface",
+    # RPC
+    "rpc/json-rpc",
+    "rpc/types",
+    "rpc/interface",
 
-  # ZMQ
-  "zmq/types",
+    # ZMQ
+    "zmq/types",
 
-  # Misc
-  "constants",
-  "cryptonight",
-  "helper",
-  "pruning",
-  "test-utils",
+    # Misc
+    "constants",
+    "cryptonight",
+    "helper",
+    "pruning",
+    "test-utils"
 ]
 
 [profile.release]
-panic = "abort"
-lto = true # Build with LTO
-strip = "none" # Keep panic stack traces
-codegen-units = 1 # Optimize for binary speed over compile times
-opt-level = 3
+panic         = "abort"
+lto           = true    # Build with LTO
+strip         = "none"  # Keep panic stack traces
+codegen-units = 1       # Optimize for binary speed over compile times
+opt-level     = 3
 
 [profile.dev]
 panic = "abort"
-lto = false
+lto   = false
 strip = "none"
 # Not much slower compile times than opt-level 0, but much faster code.
 opt-level = 1
@@ -126,111 +126,109 @@ opt-level = 1
 opt-level = 3
 
 [workspace.dependencies]
-cuprate-address-book = { path = "p2p/address-book", default-features = false }
-cuprate-async-buffer = { path = "p2p/async-buffer", default-features = false }
-cuprate-blockchain = { path = "storage/blockchain", default-features = false }
-cuprate-consensus = { path = "consensus", default-features = false }
+cuprate-address-book      = { path = "p2p/address-book", default-features = false }
+cuprate-async-buffer      = { path = "p2p/async-buffer", default-features = false }
+cuprate-blockchain        = { path = "storage/blockchain", default-features = false }
+cuprate-consensus         = { path = "consensus", default-features = false }
 cuprate-consensus-context = { path = "consensus/context", default-features = false }
-cuprate-consensus-rules = { path = "consensus/rules", default-features = false }
-cuprate-constants = { path = "constants", default-features = false }
-cuprate-cryptonight = { path = "cryptonight", default-features = false }
-cuprate-dandelion-tower = { path = "p2p/dandelion-tower", default-features = false }
-cuprate-epee-encoding = { path = "net/epee-encoding", default-features = false }
+cuprate-consensus-rules   = { path = "consensus/rules", default-features = false }
+cuprate-constants         = { path = "constants", default-features = false }
+cuprate-cryptonight       = { path = "cryptonight", default-features = false }
+cuprate-dandelion-tower   = { path = "p2p/dandelion-tower", default-features = false }
+cuprate-epee-encoding     = { path = "net/epee-encoding", default-features = false }
 # Cuprate members
-cuprate-fast-sync = { path = "consensus/fast-sync", default-features = false }
-cuprate-fixed-bytes = { path = "types/fixed-bytes", default-features = false }
-cuprate-helper = { path = "helper", default-features = false }
-cuprate-hex = { path = "types/hex", default-features = false }
-cuprate-json-rpc = { path = "rpc/json-rpc", default-features = false }
-cuprate-levin = { path = "net/levin", default-features = false }
-cuprate-p2p = { path = "p2p/p2p", default-features = false }
-cuprate-p2p-core = { path = "p2p/p2p-core", default-features = false }
+cuprate-fast-sync     = { path = "consensus/fast-sync", default-features = false }
+cuprate-fixed-bytes   = { path = "types/fixed-bytes", default-features = false }
+cuprate-helper        = { path = "helper", default-features = false }
+cuprate-hex           = { path = "types/hex", default-features = false }
+cuprate-json-rpc      = { path = "rpc/json-rpc", default-features = false }
+cuprate-levin         = { path = "net/levin", default-features = false }
+cuprate-p2p           = { path = "p2p/p2p", default-features = false }
+cuprate-p2p-core      = { path = "p2p/p2p-core", default-features = false }
 cuprate-p2p-transport = { path = "p2p/p2p-transport", default-features = false }
-cuprate-pruning = { path = "pruning", default-features = false }
+cuprate-pruning       = { path = "pruning", default-features = false }
 cuprate-rpc-interface = { path = "rpc/interface", default-features = false }
-cuprate-rpc-types = { path = "rpc/types", default-features = false }
-cuprate-test-utils = { path = "test-utils", default-features = false }
-cuprate-txpool = { path = "storage/txpool", default-features = false }
-cuprate-types = { path = "types/types", default-features = false }
-cuprate-wire = { path = "net/wire", default-features = false }
+cuprate-rpc-types     = { path = "rpc/types", default-features = false }
+cuprate-test-utils    = { path = "test-utils", default-features = false }
+cuprate-txpool        = { path = "storage/txpool", default-features = false }
+cuprate-types         = { path = "types/types", default-features = false }
+cuprate-wire          = { path = "net/wire", default-features = false }
 
 # External dependencies
-anyhow = { version = "1", default-features = false }
-arc-swap = { version = "1", default-features = false }
-arrayvec = { version = "0.7", default-features = false }
-arti-client = { version = "0.44", default-features = false }
-async-trait = { version = "0.1", default-features = false }
-axum = { version = "0.8", default-features = false }
-bitflags = { version = "2", default-features = false }
-blake3 = { version = "1", default-features = false }
-borsh = { version = "1", default-features = false }
-bytemuck = { version = "1", default-features = false }
-bytes = { version = "1", default-features = false }
-cfg-if = { version = "1", default-features = false }
-chrono = { version = "0.4", default-features = false }
-clap = { version = "4", default-features = false }
-const_format = { version = "0.2", default-features = false }
-crossbeam = { version = "0.8", default-features = false }
-crypto-bigint = { version = "0.7", default-features = false }
-curve25519-dalek = { version = "4", default-features = false, features = ["alloc", "zeroize"] }
-dashmap = { version = "6", default-features = false }
-dirs = { version = "6", default-features = false }
-fjall = { version = "3.1.7", default-features = false }
-futures = { version = "0.3", default-features = false }
-hex = { version = "0.4", default-features = false }
-hex-literal = { version = "1", default-features = false }
-hyper = { version = "1.11.0", default-features = false }
-hyper-util = { version = "0.1.20", default-features = false }
-indexmap = { version = "2", default-features = false }
-mimalloc = { version = "0.1", default-features = false }
-monero-address = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f", default-features = false }
-monero-oxide = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f", default-features = false, features = [
-  "std",
-] }
-nu-ansi-term = { version = "0.50", default-features = false }
-paste = { version = "1", default-features = false }
-pin-project = { version = "1", default-features = false }
-pin-project-lite = { version = "0.2.17", default-features = false }
-rand = { version = "0.8", default-features = false }
-rand_distr = { version = "0.4", default-features = false }
-randomx-rs = { git = "https://github.com/Cuprate/randomx-rs.git", rev = "76c2385", default-features = false }
-rayon = { version = "1", default-features = false }
-safelog = { version = "0.9", default-features = false }
-serde = { version = "1", default-features = false }
-serde_json = { version = "1", default-features = false }
-strum = { version = "0.28", default-features = false }
-sysinfo = { version = "0.38.4", default-features = false }
-tapes = { git = "https://github.com/Cuprate/Tapes.git", rev = "04562f4" }
-thiserror = { version = "2", default-features = false }
-thread_local = { version = "1", default-features = false }
-tikv-jemallocator = { version = "0.7", default-features = false }
-tokio = { version = "1", default-features = false }
-tokio-socks = { git = "https://github.com/Cuprate/tokio-socks.git", rev = "8737caf", default-features = false }
-tokio-stream = { version = "0.1", default-features = false }
-tokio-util = { version = "0.7", default-features = false }
-toml = { version = "1", default-features = false }
-toml_edit = { version = "0.25", default-features = false }
-tor-cell = { version = "0.44", default-features = false }
-tor-config-path = { version = "0.44", default-features = false }
-tor-hsservice = { version = "0.44", default-features = false }
-tor-persist = { version = "0.44", default-features = false }
-tor-proto = { version = "0.44", default-features = false }
-tor-rtcompat = { version = "0.44", default-features = false }
-tower = { version = "0.5", default-features = false }
-tower-http = { version = "0.7", default-features = false }
-tracing = { version = "0.1", default-features = false }
-tracing-appender = { version = "0.2", default-features = false }
+anyhow             = { version = "1", default-features = false }
+arc-swap           = { version = "1", default-features = false }
+arrayvec           = { version = "0.7", default-features = false }
+arti-client        = { version = "0.44", default-features = false }
+async-trait        = { version = "0.1", default-features = false }
+axum               = { version = "0.8", default-features = false }
+bitflags           = { version = "2", default-features = false }
+blake3             = { version = "1", default-features = false }
+borsh              = { version = "1", default-features = false }
+bytemuck           = { version = "1", default-features = false }
+bytes              = { version = "1", default-features = false }
+cfg-if             = { version = "1", default-features = false }
+chrono             = { version = "0.4", default-features = false }
+clap               = { version = "4", default-features = false }
+const_format       = { version = "0.2", default-features = false }
+crossbeam          = { version = "0.8", default-features = false }
+crypto-bigint      = { version = "0.7", default-features = false }
+curve25519-dalek   = { version = "4", default-features = false, features = ["alloc", "zeroize"] }
+dashmap            = { version = "6", default-features = false }
+dirs               = { version = "6", default-features = false }
+fjall              = { version = "3.1.7", default-features = false }
+futures            = { version = "0.3", default-features = false }
+hex                = { version = "0.4", default-features = false }
+hex-literal        = { version = "1", default-features = false }
+hyper              = { version = "1.11.0", default-features = false }
+hyper-util         = { version = "0.1.20", default-features = false }
+indexmap           = { version = "2", default-features = false }
+mimalloc           = { version = "0.1", default-features = false }
+monero-address     = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f", default-features = false }
+monero-oxide       = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f", default-features = false, features = ["std"] }
+nu-ansi-term       = { version = "0.50", default-features = false }
+paste              = { version = "1", default-features = false }
+pin-project        = { version = "1", default-features = false }
+pin-project-lite   = { version = "0.2.17", default-features = false }
+rand               = { version = "0.8", default-features = false }
+rand_distr         = { version = "0.4", default-features = false }
+randomx-rs         = { git = "https://github.com/Cuprate/randomx-rs.git", rev = "76c2385", default-features = false }
+rayon              = { version = "1", default-features = false }
+safelog            = { version = "0.9", default-features = false }
+serde              = { version = "1", default-features = false }
+serde_json         = { version = "1", default-features = false }
+strum              = { version = "0.28", default-features = false }
+sysinfo            = { version = "0.38.4", default-features = false }
+tapes              = { git = "https://github.com/Cuprate/Tapes.git", rev = "04562f4" }
+thiserror          = { version = "2", default-features = false }
+thread_local       = { version = "1", default-features = false }
+tikv-jemallocator  = { version = "0.7", default-features = false }
+tokio              = { version = "1", default-features = false }
+tokio-socks        = { git = "https://github.com/Cuprate/tokio-socks.git", rev = "8737caf", default-features = false }
+tokio-stream       = { version = "0.1", default-features = false }
+tokio-util         = { version = "0.7", default-features = false }
+toml               = { version = "1", default-features = false }
+toml_edit          = { version = "0.25", default-features = false }
+tor-cell           = { version = "0.44", default-features = false }
+tor-config-path    = { version = "0.44", default-features = false }
+tor-hsservice      = { version = "0.44", default-features = false }
+tor-persist        = { version = "0.44", default-features = false }
+tor-proto          = { version = "0.44", default-features = false }
+tor-rtcompat       = { version = "0.44", default-features = false }
+tower              = { version = "0.5", default-features = false }
+tower-http         = { version = "0.7", default-features = false }
+tracing            = { version = "0.1", default-features = false }
+tracing-appender   = { version = "0.2", default-features = false }
 tracing-subscriber = { version = "0.3", default-features = false }
 
 ## workspace.dev-dependencies
-arbitrary = { version = "1" }
-monero-daemon-rpc = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f" }
+arbitrary                 = { version = "1" }
+monero-daemon-rpc         = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f" }
 monero-simple-request-rpc = { git = "https://github.com/monero-oxide/monero-oxide.git", rev = "946ec5f" }
-pretty_assertions = { version = "1" }
-proptest = { version = "1" }
-proptest-derive = { version = "0.8" }
-tempfile = { version = "3" }
-tokio-test = { version = "0.4" }
+pretty_assertions         = { version = "1" }
+proptest                  = { version = "1" }
+proptest-derive           = { version = "0.8" }
+tempfile                  = { version = "3" }
+tokio-test                = { version = "0.4" }
 
 ## TODO:
 ## Potential dependencies.
@@ -244,200 +242,200 @@ tokio-test = { version = "0.4" }
 # Lints: cold, warm, hot: <https://github.com/Cuprate/cuprate/issues/131>
 [workspace.lints.clippy]
 # Cold
-borrow_as_ptr = "deny"
+borrow_as_ptr                             = "deny"
 case_sensitive_file_extension_comparisons = "deny"
-cast_lossless = "deny"
-cast_ptr_alignment = "deny"
-checked_conversions = "deny"
-cloned_instead_of_copied = "deny"
-const_is_empty = "deny"
-doc_lazy_continuation = "deny"
-doc_link_with_quotes = "deny"
-duplicated_attributes = "deny"
-empty_enums = "deny"
-enum_glob_use = "deny"
-expl_impl_clone_on_copy = "deny"
-explicit_into_iter_loop = "deny"
-filter_map_next = "deny"
-flat_map_option = "deny"
-if_not_else = "deny"
-ignored_unit_patterns = "deny"
-inconsistent_struct_constructor = "deny"
-index_refutable_slice = "deny"
-inefficient_to_string = "deny"
-invalid_upcast_comparisons = "deny"
-iter_filter_is_ok = "deny"
-iter_filter_is_some = "deny"
-implicit_clone = "deny"
-legacy_numeric_constants = "deny"
-manual_c_str_literals = "deny"
-manual_pattern_char_comparison = "deny"
-manual_instant_elapsed = "deny"
-manual_inspect = "deny"
-manual_is_variant_and = "deny"
-manual_let_else = "deny"
-manual_ok_or = "deny"
-manual_string_new = "deny"
-manual_unwrap_or_default = "deny"
-map_unwrap_or = "deny"
-match_bool = "deny"
-match_same_arms = "deny"
-match_wildcard_for_single_variants = "deny"
-mismatching_type_param_order = "deny"
-missing_transmute_annotations = "deny"
-mut_mut = "deny"
-needless_bitwise_bool = "deny"
-needless_character_iteration = "deny"
-needless_for_each = "deny"
-needless_maybe_sized = "deny"
-needless_raw_string_hashes = "deny"
-no_effect_underscore_binding = "deny"
-no_mangle_with_rust_abi = "deny"
-option_as_ref_cloned = "deny"
-option_option = "deny"
-ptr_as_ptr = "deny"
-ptr_cast_constness = "deny"
-pub_underscore_fields = "deny"
-redundant_closure_for_method_calls = "deny"
-ref_as_ptr = "deny"
-ref_option_ref = "deny"
-same_functions_in_if_condition = "deny"
-semicolon_if_nothing_returned = "deny"
-trivially_copy_pass_by_ref = "deny"
-uninlined_format_args = "deny"
-unnecessary_join = "deny"
-unnested_or_patterns = "deny"
-unused_async = "deny"
-unused_self = "deny"
-used_underscore_binding = "deny"
-zero_sized_map_values = "deny"
-as_ptr_cast_mut = "deny"
-clear_with_drain = "deny"
-collection_is_never_read = "deny"
-debug_assert_with_mut_call = "deny"
-derive_partial_eq_without_eq = "deny"
-empty_line_after_doc_comments = "deny"
-empty_line_after_outer_attr = "deny"
-equatable_if_let = "deny"
-iter_on_empty_collections = "deny"
-iter_on_single_items = "deny"
-iter_with_drain = "deny"
-needless_collect = "deny"
-needless_pass_by_ref_mut = "deny"
-negative_feature_names = "deny"
-non_send_fields_in_send_ty = "deny"
-nonstandard_macro_braces = "deny"
-path_buf_push_overwrite = "deny"
-read_zero_byte_vec = "deny"
-redundant_clone = "deny"
-redundant_feature_names = "deny"
-trailing_empty_array = "deny"
-trait_duplication_in_bounds = "deny"
-type_repetition_in_bounds = "deny"
-uninhabited_references = "deny"
-unnecessary_struct_initialization = "deny"
-unused_peekable = "deny"
-unused_rounding = "deny"
-use_self = "deny"
-useless_let_if_seq = "deny"
-wildcard_dependencies = "deny"
-unseparated_literal_suffix = "deny"
-unnecessary_safety_doc = "deny"
-unnecessary_safety_comment = "deny"
-unnecessary_self_imports = "deny"
-rest_pat_in_fully_bound_structs = "deny"
-redundant_type_annotations = "deny"
-infinite_loop = "deny"
-zero_repeat_side_effects = "deny"
-non_zero_suggestions = "deny"
-manual_is_power_of_two = "deny"
-used_underscore_items = "deny"
-unnecessary_map_or = "deny"
-map_all_any_identity = "deny"
-unnecessary_literal_bound = "deny"
-unnecessary_debug_formatting = "deny"
-elidable_lifetime_names = "deny"
-single_option_map = "deny"
-non_std_lazy_statics = "deny"
-unnecessary_semicolon = "deny"
-precedence_bits = "deny"
-as_pointer_underscore = "deny"
-literal_string_with_formatting_args = "deny"
-manual_midpoint = "deny"
-ip_constant = "deny"
-doc_broken_link = "deny"
-decimal_bitwise_operands = "deny"
-manual_ilog2 = "deny"
-needless_type_cast = "deny"
-ptr_offset_by_literal = "deny"
-same_length_and_capacity = "deny"
-manual_checked_ops = "deny"
-manual_option_zip = "deny"
-manual_pop_if = "deny"
-manual_take = "deny"
-unnecessary_trailing_comma = "deny"
-manual_noop_waker = "deny"
-manual_assert_eq = "deny"
-manual_clear = "deny"
-some_filter = "deny"
-useless_borrows_in_formatting = "deny"
-with_capacity_zero = "deny"
-manual_bit_width = "deny"
-unnecessary_rest_pattern = "deny"
-assert_is_empty = "deny"
-duration_suboptimal_units = "deny"
-self_only_used_in_recursion = "deny"
-coerce_container_to_any = "deny"
-volatile_composites = "deny"
+cast_lossless                             = "deny"
+cast_ptr_alignment                        = "deny"
+checked_conversions                       = "deny"
+cloned_instead_of_copied                  = "deny"
+const_is_empty                            = "deny"
+doc_lazy_continuation                     = "deny"
+doc_link_with_quotes                      = "deny"
+duplicated_attributes                     = "deny"
+empty_enums                               = "deny"
+enum_glob_use                             = "deny"
+expl_impl_clone_on_copy                   = "deny"
+explicit_into_iter_loop                   = "deny"
+filter_map_next                           = "deny"
+flat_map_option                           = "deny"
+if_not_else                               = "deny"
+ignored_unit_patterns                     = "deny"
+inconsistent_struct_constructor           = "deny"
+index_refutable_slice                     = "deny"
+inefficient_to_string                     = "deny"
+invalid_upcast_comparisons                = "deny"
+iter_filter_is_ok                         = "deny"
+iter_filter_is_some                       = "deny"
+implicit_clone                            = "deny"
+legacy_numeric_constants                  = "deny"
+manual_c_str_literals                     = "deny"
+manual_pattern_char_comparison            = "deny"
+manual_instant_elapsed                    = "deny"
+manual_inspect                            = "deny"
+manual_is_variant_and                     = "deny"
+manual_let_else                           = "deny"
+manual_ok_or                              = "deny"
+manual_string_new                         = "deny"
+manual_unwrap_or_default                  = "deny"
+map_unwrap_or                             = "deny"
+match_bool                                = "deny"
+match_same_arms                           = "deny"
+match_wildcard_for_single_variants        = "deny"
+mismatching_type_param_order              = "deny"
+missing_transmute_annotations             = "deny"
+mut_mut                                   = "deny"
+needless_bitwise_bool                     = "deny"
+needless_character_iteration              = "deny"
+needless_for_each                         = "deny"
+needless_maybe_sized                      = "deny"
+needless_raw_string_hashes                = "deny"
+no_effect_underscore_binding              = "deny"
+no_mangle_with_rust_abi                   = "deny"
+option_as_ref_cloned                      = "deny"
+option_option                             = "deny"
+ptr_as_ptr                                = "deny"
+ptr_cast_constness                        = "deny"
+pub_underscore_fields                     = "deny"
+redundant_closure_for_method_calls        = "deny"
+ref_as_ptr                                = "deny"
+ref_option_ref                            = "deny"
+same_functions_in_if_condition            = "deny"
+semicolon_if_nothing_returned             = "deny"
+trivially_copy_pass_by_ref                = "deny"
+uninlined_format_args                     = "deny"
+unnecessary_join                          = "deny"
+unnested_or_patterns                      = "deny"
+unused_async                              = "deny"
+unused_self                               = "deny"
+used_underscore_binding                   = "deny"
+zero_sized_map_values                     = "deny"
+as_ptr_cast_mut                           = "deny"
+clear_with_drain                          = "deny"
+collection_is_never_read                  = "deny"
+debug_assert_with_mut_call                = "deny"
+derive_partial_eq_without_eq              = "deny"
+empty_line_after_doc_comments             = "deny"
+empty_line_after_outer_attr               = "deny"
+equatable_if_let                          = "deny"
+iter_on_empty_collections                 = "deny"
+iter_on_single_items                      = "deny"
+iter_with_drain                           = "deny"
+needless_collect                          = "deny"
+needless_pass_by_ref_mut                  = "deny"
+negative_feature_names                    = "deny"
+non_send_fields_in_send_ty                = "deny"
+nonstandard_macro_braces                  = "deny"
+path_buf_push_overwrite                   = "deny"
+read_zero_byte_vec                        = "deny"
+redundant_clone                           = "deny"
+redundant_feature_names                   = "deny"
+trailing_empty_array                      = "deny"
+trait_duplication_in_bounds               = "deny"
+type_repetition_in_bounds                 = "deny"
+uninhabited_references                    = "deny"
+unnecessary_struct_initialization         = "deny"
+unused_peekable                           = "deny"
+unused_rounding                           = "deny"
+use_self                                  = "deny"
+useless_let_if_seq                        = "deny"
+wildcard_dependencies                     = "deny"
+unseparated_literal_suffix                = "deny"
+unnecessary_safety_doc                    = "deny"
+unnecessary_safety_comment                = "deny"
+unnecessary_self_imports                  = "deny"
+rest_pat_in_fully_bound_structs           = "deny"
+redundant_type_annotations                = "deny"
+infinite_loop                             = "deny"
+zero_repeat_side_effects                  = "deny"
+non_zero_suggestions                      = "deny"
+manual_is_power_of_two                    = "deny"
+used_underscore_items                     = "deny"
+unnecessary_map_or                        = "deny"
+map_all_any_identity                      = "deny"
+unnecessary_literal_bound                 = "deny"
+unnecessary_debug_formatting              = "deny"
+elidable_lifetime_names                   = "deny"
+single_option_map                         = "deny"
+non_std_lazy_statics                      = "deny"
+unnecessary_semicolon                     = "deny"
+precedence_bits                           = "deny"
+as_pointer_underscore                     = "deny"
+literal_string_with_formatting_args       = "deny"
+manual_midpoint                           = "deny"
+ip_constant                               = "deny"
+doc_broken_link                           = "deny"
+decimal_bitwise_operands                  = "deny"
+manual_ilog2                              = "deny"
+needless_type_cast                        = "deny"
+ptr_offset_by_literal                     = "deny"
+same_length_and_capacity                  = "deny"
+manual_checked_ops                        = "deny"
+manual_option_zip                         = "deny"
+manual_pop_if                             = "deny"
+manual_take                               = "deny"
+unnecessary_trailing_comma                = "deny"
+manual_noop_waker                         = "deny"
+manual_assert_eq                          = "deny"
+manual_clear                              = "deny"
+some_filter                               = "deny"
+useless_borrows_in_formatting             = "deny"
+with_capacity_zero                        = "deny"
+manual_bit_width                          = "deny"
+unnecessary_rest_pattern                  = "deny"
+assert_is_empty                           = "deny"
+duration_suboptimal_units                 = "deny"
+self_only_used_in_recursion               = "deny"
+coerce_container_to_any                   = "deny"
+volatile_composites                       = "deny"
 
 # Warm
-cast_possible_truncation = "deny"
-cast_possible_wrap = "deny"
-cast_precision_loss = "deny"
-cast_sign_loss = "deny"
-copy_iterator = "deny"
-doc_markdown = "deny"
-explicit_deref_methods = "deny"
-explicit_iter_loop = "deny"
-float_cmp = "deny"
-fn_params_excessive_bools = "deny"
-into_iter_without_iter = "deny"
-iter_without_into_iter = "deny"
-iter_not_returning_iterator = "deny"
-large_digit_groups = "deny"
-large_types_passed_by_value = "deny"
-manual_assert = "deny"
-maybe_infinite_iter = "deny"
-missing_fields_in_debug = "deny"
-needless_pass_by_value = "deny"
-range_minus_one = "deny"
-range_plus_one = "deny"
-redundant_else = "deny"
-ref_binding_to_reference = "deny"
-return_self_not_must_use = "deny"
-single_match_else = "deny"
-string_add_assign = "deny"
-transmute_ptr_to_ptr = "deny"
-unchecked_time_subtraction = "deny"
-unnecessary_box_returns = "deny"
-unnecessary_wraps = "deny"
-branches_sharing_code = "deny"
-fallible_impl_from = "deny"
-missing_const_for_fn = "deny"
-significant_drop_in_scrutinee = "deny"
-significant_drop_tightening = "deny"
-try_err = "deny"
-lossy_float_literal = "deny"
-iter_over_hash_type = "deny"
-get_unwrap = "deny"
-error_impl_error = "deny"
-empty_structs_with_brackets = "deny"
+cast_possible_truncation          = "deny"
+cast_possible_wrap                = "deny"
+cast_precision_loss               = "deny"
+cast_sign_loss                    = "deny"
+copy_iterator                     = "deny"
+doc_markdown                      = "deny"
+explicit_deref_methods            = "deny"
+explicit_iter_loop                = "deny"
+float_cmp                         = "deny"
+fn_params_excessive_bools         = "deny"
+into_iter_without_iter            = "deny"
+iter_without_into_iter            = "deny"
+iter_not_returning_iterator       = "deny"
+large_digit_groups                = "deny"
+large_types_passed_by_value       = "deny"
+manual_assert                     = "deny"
+maybe_infinite_iter               = "deny"
+missing_fields_in_debug           = "deny"
+needless_pass_by_value            = "deny"
+range_minus_one                   = "deny"
+range_plus_one                    = "deny"
+redundant_else                    = "deny"
+ref_binding_to_reference          = "deny"
+return_self_not_must_use          = "deny"
+single_match_else                 = "deny"
+string_add_assign                 = "deny"
+transmute_ptr_to_ptr              = "deny"
+unchecked_time_subtraction        = "deny"
+unnecessary_box_returns           = "deny"
+unnecessary_wraps                 = "deny"
+branches_sharing_code             = "deny"
+fallible_impl_from                = "deny"
+missing_const_for_fn              = "deny"
+significant_drop_in_scrutinee     = "deny"
+significant_drop_tightening       = "deny"
+try_err                           = "deny"
+lossy_float_literal               = "deny"
+iter_over_hash_type               = "deny"
+get_unwrap                        = "deny"
+error_impl_error                  = "deny"
+empty_structs_with_brackets       = "deny"
 empty_enum_variants_with_brackets = "deny"
-empty_drop = "deny"
-clone_on_ref_ptr = "deny"
-upper_case_acronyms = "deny"
-allow_attributes = "deny"
-unused_async_trait_impl = "deny"
+empty_drop                        = "deny"
+clone_on_ref_ptr                  = "deny"
+upper_case_acronyms               = "deny"
+allow_attributes                  = "deny"
+unused_async_trait_impl           = "deny"
 
 # Hot
 # inline_always = "deny"
@@ -463,32 +461,32 @@ wildcard_enum_match_arm = "deny"
 
 [workspace.lints.rust]
 # Cold
-future_incompatible = { level = "deny", priority = -1 }
-nonstandard_style = { level = "deny", priority = -1 }
+future_incompatible                    = { level = "deny", priority = -1 }
+nonstandard_style                      = { level = "deny", priority = -1 }
 absolute_paths_not_starting_with_crate = "deny"
-explicit_outlives_requirements = "deny"
-keyword_idents_2018 = "deny"
-keyword_idents_2024 = "deny"
-missing_abi = "deny"
-non_ascii_idents = "deny"
-non_local_definitions = "deny"
-redundant_lifetimes = "deny"
-single_use_lifetimes = "deny"
-trivial_casts = "deny"
-trivial_numeric_casts = "deny"
-unsafe_op_in_unsafe_fn = "deny"
-unused_crate_dependencies = "deny"
-unused_import_braces = "deny"
-unused_lifetimes = "deny"
-unused_macro_rules = "deny"
-ambiguous_glob_imports = "deny"
-unused_unsafe = "deny"
+explicit_outlives_requirements         = "deny"
+keyword_idents_2018                    = "deny"
+keyword_idents_2024                    = "deny"
+missing_abi                            = "deny"
+non_ascii_idents                       = "deny"
+non_local_definitions                  = "deny"
+redundant_lifetimes                    = "deny"
+single_use_lifetimes                   = "deny"
+trivial_casts                          = "deny"
+trivial_numeric_casts                  = "deny"
+unsafe_op_in_unsafe_fn                 = "deny"
+unused_crate_dependencies              = "deny"
+unused_import_braces                   = "deny"
+unused_lifetimes                       = "deny"
+unused_macro_rules                     = "deny"
+ambiguous_glob_imports                 = "deny"
+unused_unsafe                          = "deny"
 
 # Warm
-unreachable_pub = "deny"
-unused_qualifications = "deny"
+unreachable_pub          = "deny"
+unused_qualifications    = "deny"
 variant_size_differences = "deny"
-non_camel_case_types = "deny"
+non_camel_case_types     = "deny"
 
 # Hot
 # unused_results = "deny"

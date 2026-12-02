@@ -127,12 +127,15 @@ It currently:
 
 Before pushing your code, please run the following at the root of the repository:
 
-| Command           | Does what    |
-| ----------------- | ------------ |
-| `cargo fmt --all` | Formats code |
-| `typos -w`        | Fixes typos  |
+| Command           | Does what        |
+| ----------------- | ---------------- |
+| `cargo fmt --all` | Formats code     |
+| `dprint fmt`      | Formats non-Rust |
+| `typos -w`        | Fixes typos      |
 
 `typos` can be installed with `cargo` from: https://github.com/crate-ci/typos.
+
+`dprint` can be installed from: https://dprint.dev/install. It formats TOML through [`taplo`](https://taplo.tamasfe.dev), which must also be installed and available on `PATH`: <https://taplo.tamasfe.dev/cli/installation/binary.html>.
 
 After that, ensure all other CI passes by running:
 

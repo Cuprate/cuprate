@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-consensus-context"
+name    = "cuprate-consensus-context"
 version = "0.1.0"
 authors = ["SyntheticBird", "Boog900"]
 edition = "2021"
@@ -7,21 +7,21 @@ license = "MIT"
 
 [dependencies]
 cuprate-consensus-rules = { workspace = true, features = ["proptest"] }
-cuprate-helper = { workspace = true, default-features = false, features = ["std", "cast", "num", "asynch", "time"] }
-cuprate-types = { workspace = true, default-features = false, features = ["blockchain"] }
+cuprate-helper          = { workspace = true, default-features = false, features = ["std", "cast", "num", "asynch", "time"] }
+cuprate-types           = { workspace = true, default-features = false, features = ["blockchain"] }
 
-arc-swap = { workspace = true }
-futures = { workspace = true, features = ["std", "async-await"] }
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+arc-swap   = { workspace = true }
+futures    = { workspace = true, features = ["std", "async-await"] }
+tokio      = { workspace = true, features = ["rt-multi-thread", "macros"] }
 tokio-util = { workspace = true }
-tower = { workspace = true, features = ["util"] }
-tracing = { workspace = true, features = ["std", "attributes"] }
+tower      = { workspace = true, features = ["util"] }
+tracing    = { workspace = true, features = ["std", "attributes"] }
 
-hex = { workspace = true }
+hex          = { workspace = true }
 monero-oxide = { workspace = true, features = ["std"] }
-randomx-rs = { workspace = true }
-rayon = { workspace = true }
-strum = { workspace = true }
+randomx-rs   = { workspace = true }
+rayon        = { workspace = true }
+strum        = { workspace = true }
 thread_local = { workspace = true }
 
 [lints]

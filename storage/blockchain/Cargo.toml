@@ -1,37 +1,37 @@
 [package]
-name = "cuprate-blockchain"
-version = "0.0.0"
-authors = ["boog900", "hinto-janai"]
-edition = "2021"
-keywords = ["cuprate", "blockchain", "database"]
-license = "MIT"
-repository = "https://github.com/Cuprate/cuprate/tree/main/storage/cuprate-blockchain"
+name        = "cuprate-blockchain"
+version     = "0.0.0"
+authors     = ["boog900", "hinto-janai"]
+edition     = "2021"
+keywords    = ["cuprate", "blockchain", "database"]
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/storage/cuprate-blockchain"
 description = "Cuprate's blockchain database"
 
 [features]
 
 [dependencies]
 cuprate-constants = { workspace = true }
-cuprate-helper = { workspace = true, features = ["fs", "map", "crypto", "tx", "thread", "asynch"] }
-cuprate-pruning = { workspace = true }
-cuprate-types = { workspace = true, features = ["blockchain"] }
+cuprate-helper    = { workspace = true, features = ["fs", "map", "crypto", "tx", "thread", "asynch"] }
+cuprate-pruning   = { workspace = true }
+cuprate-types     = { workspace = true, features = ["blockchain"] }
 
-arc-swap = { workspace = true }
-bytemuck = { workspace = true, features = ["must_cast", "derive", "min_const_generics", "extern_crate_alloc"] }
-crossbeam = { workspace = true, features = ["std", "crossbeam-channel"] }
-fjall = { workspace = true }
+arc-swap     = { workspace = true }
+bytemuck     = { workspace = true, features = ["must_cast", "derive", "min_const_generics", "extern_crate_alloc"] }
+crossbeam    = { workspace = true, features = ["std", "crossbeam-channel"] }
+fjall        = { workspace = true }
 monero-oxide = { workspace = true, features = ["std"] }
-serde = { workspace = true, optional = true }
-tapes = { workspace = true }
-tracing = { workspace = true, features = ["std", "attributes"] }
+serde        = { workspace = true, optional = true }
+tapes        = { workspace = true }
+tracing      = { workspace = true, features = ["std", "attributes"] }
 
-bytes = { workspace = true }
-futures = { workspace = true, features = ["std"] }
-indexmap = { workspace = true, features = ["rayon", "std"] }
-rand = { workspace = true, features = ["std", "std_rng"] }
-rayon = { workspace = true }
+bytes     = { workspace = true }
+futures   = { workspace = true, features = ["std"] }
+indexmap  = { workspace = true, features = ["rayon", "std"] }
+rand      = { workspace = true, features = ["std", "std_rng"] }
+rayon     = { workspace = true }
 thiserror = { workspace = true, features = ["std"] }
-tower = { workspace = true }
+tower     = { workspace = true }
 
 [dev-dependencies]
 cuprate-constants = { workspace = true }
