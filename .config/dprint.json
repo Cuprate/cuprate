@@ -1,0 +1,32 @@
+{
+  "json": {
+  },
+  "markdown": {
+  },
+  "toml": {
+  },
+  "dockerfile": {
+  },
+  "malva": {
+  },
+  "markup": {
+  },
+  "yaml": {
+  },
+  "shuck": {
+  },
+  "excludes": [
+    "**/*-lock.json",
+    "**/node_modules"
+  ],
+  "plugins": [
+    "npm:@dprint/json@0.26.0",
+    "npm:@dprint/markdown@0.29.1",
+    "npm:@dprint/toml@0.10.0",
+    "npm:@dprint/dockerfile@0.8.0",
+    "npm:dprint-plugin-malva@0.16.1",
+    "npm:dprint-plugin-markup@0.28.0",
+    "npm:dprint-plugin-yaml@0.6.0",
+    "npm:@dprint/shuck@0.2.8"
+  ]
+}

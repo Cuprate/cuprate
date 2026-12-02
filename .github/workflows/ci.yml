@@ -57,6 +57,23 @@ jobs:
       - name: Spell Check
         uses: crate-ci/typos@master
 
+  # Format non-rs files
+  #
+  # `cargo fmt` handles Rust code (see `fmt`), while `dprint` handles
+  # markdown, JSON, TOML, YAML, Dockerfiles, shell, etc.
+  dprint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Format
+        uses: dprint/check@v2
+        with:
+          dprint-version: 0.66.1
+          config-path: .config/dprint.json
+          cache: true
+          cache-save: ${{ github.ref == 'refs/heads/main' }}
+
   # Run 32-bit WASM support check separately.
   wasm-32-bit-support:
     runs-on: ubuntu-slim
