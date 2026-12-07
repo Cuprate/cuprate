@@ -1025,6 +1025,7 @@ async fn get_miner_data(
     let tx_backlog = txpool::backlog(&mut state.txpool_read)
         .await?
         .into_iter()
+        .filter(|entry| !entry.private)
         .map(|entry| GetMinerDataTxBacklogEntry {
             id: Hex(entry.id),
             weight: usize_to_u64(entry.weight),

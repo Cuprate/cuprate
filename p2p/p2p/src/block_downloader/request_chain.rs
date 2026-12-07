@@ -1,13 +1,11 @@
-use std::mem;
+use std::cmp::Reverse;
 
+use rand::{seq::SliceRandom, thread_rng};
 use tokio::{task::JoinSet, time::timeout};
 use tower::{util::BoxCloneService, Service, ServiceExt};
 use tracing::{instrument, Instrument, Span};
 
-use cuprate_p2p_core::{
-    client::InternalPeerID, handles::ConnectionHandle, NetworkZone, PeerRequest, PeerResponse,
-    ProtocolRequest, ProtocolResponse,
-};
+use cuprate_p2p_core::{NetworkZone, PeerRequest, PeerResponse, ProtocolRequest, ProtocolResponse};
 use cuprate_wire::protocol::{ChainRequest, ChainResponse};
 
 use crate::{
@@ -77,7 +75,7 @@ pub(crate) async fn request_chain_entry_from_peer<N: NetworkZone>(
 /// Initial chain search, this function pulls [`INITIAL_CHAIN_REQUESTS_TO_SEND`] peers from the [`ClientPool`]
 /// and sends chain requests to all of them.
 ///
-/// We then wait for their response and choose the peer who claims the highest cumulative difficulty.
+/// We then follow the peer claiming the highest cumulative difficulty whose response has blocks we don't know.
 #[instrument(level = "error", skip_all)]
 pub(super) async fn initial_chain_search<N: NetworkZone, C>(
     peer_set: &mut BoxCloneService<PeerSetRequest, PeerSetResponse<N>, tower::BoxError>,
@@ -102,7 +100,7 @@ where
 
     let our_genesis = *block_ids.last().expect("Blockchain had no genesis block.");
 
-    let PeerSetResponse::PeersWithMorePoW(clients) = peer_set
+    let PeerSetResponse::PeersWithMorePoW(mut clients) = peer_set
         .ready()
         .await?
         .call(PeerSetRequest::PeersWithMorePoW(cumulative_difficulty))
@@ -110,6 +108,8 @@ where
     else {
         unreachable!();
     };
+    // Sample randomly, so the same peers can't take every request.
+    clients.shuffle(&mut thread_rng());
     let mut peers = clients.into_iter();
 
     let mut futs = JoinSet::new();
@@ -127,6 +127,13 @@ where
             break;
         };
 
+        // Read before the request, so the peer can't lower its claim once it knows it was picked.
+        let claimed_work = next_peer
+            .info
+            .core_sync_data
+            .lock()
+            .unwrap()
+            .cumulative_difficulty();
         let cloned_req = req.clone();
         futs.spawn(timeout(
             INITIAL_CHAIN_SEARCH_TIMEOUT,
@@ -140,17 +147,20 @@ where
                     panic!("connection task returned wrong response!");
                 };
 
-                Ok::<_, tower::BoxError>((
-                    chain_res,
-                    next_peer.info.id,
-                    next_peer.info.handle.clone(),
-                ))
+                if chain_res.m_block_ids.is_empty()
+                    || chain_res.m_block_ids.len() > MAX_BLOCKS_IDS_IN_CHAIN_ENTRY
+                {
+                    next_peer.info.handle.ban_peer(MEDIUM_BAN);
+                    return Err(BlockDownloadError::PeersResponseWasInvalid.into());
+                }
+
+                Ok::<_, tower::BoxError>((chain_res, next_peer, claimed_work))
             }
             .instrument(Span::current()),
         ));
     }
 
-    let mut res: Option<(ChainResponse, InternalPeerID<_>, ConnectionHandle)> = None;
+    let mut responses: Vec<(ChainResponse, ClientDropGuard<N>, u128)> = Vec::new();
 
     // Wait for the peers responses.
     while let Some(task_res) = futs.join_next().await {
@@ -158,74 +168,74 @@ where
             continue;
         };
 
-        match &mut res {
-            Some(res) => {
-                // res has already been set, replace it if this peer claims higher cumulative difficulty
-                if res.0.cumulative_difficulty() < task_res.0.cumulative_difficulty() {
-                    drop(mem::replace(res, task_res));
-                }
+        responses.push(task_res);
+    }
+
+    responses.sort_unstable_by_key(|(chain_res, ..)| Reverse(chain_res.cumulative_difficulty()));
+
+    for (chain_res, peer, claimed_work) in responses {
+        let hashes: Vec<[u8; 32]> = (&chain_res.m_block_ids).into();
+
+        tracing::debug!("Chain entry contained {} block Ids", hashes.len());
+
+        // Find the first unknown block in the batch.
+        let ChainSvcResponse::FindFirstUnknown(first_unknown_ret) = our_chain_svc
+            .ready()
+            .await?
+            .call(ChainSvcRequest::FindFirstUnknown(hashes.clone()))
+            .await?
+        else {
+            panic!("chain service sent wrong response.");
+        };
+
+        let Some((first_unknown, expected_height)) = first_unknown_ret else {
+            // We may have caught up since sending the request.
+            let ChainSvcResponse::CumulativeDifficulty(current_work) = our_chain_svc
+                .ready()
+                .await?
+                .call(ChainSvcRequest::CumulativeDifficulty)
+                .await?
+            else {
+                panic!("chain service sent wrong response.");
+            };
+            if claimed_work > current_work {
+                // The peer claimed more work than it sent.
+                peer.info.handle.send_close_signal();
             }
-            None => {
-                // res has not been set, set it now;
-                res = Some(task_res);
-            }
+            continue;
+        };
+
+        // The peer must send at least one block we already know.
+        if first_unknown == 0 {
+            peer.info.handle.ban_peer(MEDIUM_BAN);
+            return Err(BlockDownloadError::PeerSentNoOverlappingBlocks);
         }
+
+        let previous_id = hashes[first_unknown - 1];
+
+        let first_entry = ChainEntry {
+            ids: hashes[first_unknown..].to_vec(),
+            peer: peer.info.id,
+            handle: peer.info.handle.clone(),
+        };
+
+        tracing::debug!(
+            "Creating chain tracker with {} new block Ids",
+            first_entry.ids.len()
+        );
+
+        let tracker = ChainTracker::new(
+            first_entry,
+            expected_height,
+            our_genesis,
+            previous_id,
+            &mut our_chain_svc,
+        )
+        .await
+        .map_err(|_| BlockDownloadError::ChainInvalid)?;
+
+        return Ok(tracker);
     }
 
-    let Some((chain_res, peer_id, peer_handle)) = res else {
-        return Err(BlockDownloadError::FailedToFindAChainToFollow);
-    };
-
-    let hashes: Vec<[u8; 32]> = (&chain_res.m_block_ids).into();
-    // drop this to deallocate the [`Bytes`].
-    drop(chain_res);
-
-    tracing::debug!("Highest chin entry contained {} block Ids", hashes.len());
-
-    // Find the first unknown block in the batch.
-    let ChainSvcResponse::FindFirstUnknown(first_unknown_ret) = our_chain_svc
-        .ready()
-        .await?
-        .call(ChainSvcRequest::FindFirstUnknown(hashes.clone()))
-        .await?
-    else {
-        panic!("chain service sent wrong response.");
-    };
-
-    // We know all the blocks already
-    // TODO: The peer could still be on a different chain, however the chain might just be too far split.
-    let Some((first_unknown, expected_height)) = first_unknown_ret else {
-        return Err(BlockDownloadError::FailedToFindAChainToFollow);
-    };
-
-    // The peer must send at least one block we already know.
-    if first_unknown == 0 {
-        peer_handle.ban_peer(MEDIUM_BAN);
-        return Err(BlockDownloadError::PeerSentNoOverlappingBlocks);
-    }
-
-    let previous_id = hashes[first_unknown - 1];
-
-    let first_entry = ChainEntry {
-        ids: hashes[first_unknown..].to_vec(),
-        peer: peer_id,
-        handle: peer_handle,
-    };
-
-    tracing::debug!(
-        "Creating chain tracker with {} new block Ids",
-        first_entry.ids.len()
-    );
-
-    let tracker = ChainTracker::new(
-        first_entry,
-        expected_height,
-        our_genesis,
-        previous_id,
-        &mut our_chain_svc,
-    )
-    .await
-    .map_err(|_| BlockDownloadError::ChainInvalid)?;
-
-    Ok(tracker)
+    Err(BlockDownloadError::FailedToFindAChainToFollow)
 }
