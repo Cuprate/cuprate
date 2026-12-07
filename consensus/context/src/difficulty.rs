@@ -285,11 +285,6 @@ impl DifficultyCache {
         // the genesis block has a difficulty of 1
         self.cumulative_difficulties.back().copied().unwrap_or(1)
     }
-
-    /// Returns the top block's timestamp, returns [`None`] if the top block is the genesis block.
-    pub fn top_block_timestamp(&self) -> Option<u64> {
-        self.timestamps.back().copied()
-    }
 }
 
 /// Calculates the next difficulty with the inputted `config/timestamps/cumulative_difficulties`.
