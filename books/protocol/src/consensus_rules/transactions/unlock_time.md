@@ -38,10 +38,9 @@ where:
 
 \\(DifficultyTarget = 120\\)
 
-You then get the top block's timestamp and add the target seconds per block[^adjusting-top-block].
+Then add the target seconds per block to the maximum timestamp of the same 60 blocks[^adjusting-maximum].
 
-The timestamp we use is then the minimum out of the adjusted median and adjusted most
-recent timestamp[^minimum-timestamp].
+Use the smaller of the adjusted median and the adjusted maximum[^minimum-timestamp].
 
 ### Checking Timestamp Has Passed
 
@@ -61,7 +60,7 @@ time[^checking-timestamp].
 
 [^median-timestamp]: <https://github.com/monero-project/monero/blob/eac1b86bb2818ac552457380c9dd421fb8935e5b/src/cryptonote_core/blockchain.cpp#L4024-L4028>
 
-[^adjusting-top-block]: <https://github.com/monero-project/monero/blob/eac1b86bb2818ac552457380c9dd421fb8935e5b/src/cryptonote_core/blockchain.cpp#L4032>
+[^adjusting-maximum]: <https://github.com/monero-project/monero/blob/eac1b86bb2818ac552457380c9dd421fb8935e5b/src/cryptonote_core/blockchain.cpp#L4032>
 
 [^minimum-timestamp]: <https://github.com/monero-project/monero/blob/eac1b86bb2818ac552457380c9dd421fb8935e5b/src/cryptonote_core/blockchain.cpp#L4036>
 

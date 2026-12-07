@@ -252,6 +252,12 @@ impl DifficultyCache {
     ///
     /// Will return [`None`] if there aren't enough blocks.
     pub fn median_timestamp(&self, numb_blocks: usize) -> Option<u64> {
+        self.median_and_max_timestamp(numb_blocks)
+            .map(|(median, _)| median)
+    }
+
+    /// Returns the median and maximum timestamps from the same block window.
+    pub(crate) fn median_and_max_timestamp(&self, numb_blocks: usize) -> Option<(u64, u64)> {
         let mut timestamps = if self.last_accounted_height + 1 == numb_blocks {
             // if the chain height is equal to `numb_blocks` add the genesis block.
             // otherwise if the chain height is less than `numb_blocks` None is returned
@@ -270,18 +276,14 @@ impl DifficultyCache {
         timestamps.sort_unstable();
         debug_assert_eq!(timestamps.len(), numb_blocks);
 
-        Some(median(&timestamps))
+        let max = *timestamps.last()?;
+        Some((median(&timestamps), max))
     }
 
     /// Returns the cumulative difficulty of the chain.
     pub fn cumulative_difficulty(&self) -> u128 {
         // the genesis block has a difficulty of 1
         self.cumulative_difficulties.back().copied().unwrap_or(1)
-    }
-
-    /// Returns the top block's timestamp, returns [`None`] if the top block is the genesis block.
-    pub fn top_block_timestamp(&self) -> Option<u64> {
-        self.timestamps.back().copied()
     }
 }
 

@@ -373,13 +373,15 @@ fn blockchain_context(
     chain_height: usize,
     already_generated_coins: u64,
 ) -> BlockchainContext {
+    let (median_block_timestamp, max_block_timestamp) = difficulty_cache
+        .median_and_max_timestamp(u64_to_usize(BLOCKCHAIN_TIMESTAMP_CHECK_WINDOW))
+        .unzip();
     BlockchainContext {
         context_to_verify_block: ContextToVerifyBlock {
             median_weight_for_block_reward: weight_cache.median_for_block_reward(current_hf),
             effective_median_weight: weight_cache.effective_median_block_weight(current_hf),
             top_hash,
-            median_block_timestamp: difficulty_cache
-                .median_timestamp(u64_to_usize(BLOCKCHAIN_TIMESTAMP_CHECK_WINDOW)),
+            median_block_timestamp,
             chain_height,
             current_hf,
             next_difficulty: difficulty_cache.next_difficulty(current_hf),
@@ -387,6 +389,6 @@ fn blockchain_context(
         },
         cumulative_difficulty: difficulty_cache.cumulative_difficulty(),
         median_long_term_weight: weight_cache.median_long_term_weight(),
-        top_block_timestamp: difficulty_cache.top_block_timestamp(),
+        max_block_timestamp,
     }
 }
