@@ -185,7 +185,7 @@ impl RandomXVmCache {
         self.vms.extend(new_vms);
     }
 
-    /// Removes all the RandomX VMs above the `new_height`.
+    /// Removes all the RandomX VMs above the `new_chain_height`.
     pub async fn pop_blocks_main_chain<D: Database + Clone>(
         &mut self,
         new_chain_height: usize,
