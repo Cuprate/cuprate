@@ -1,11 +1,11 @@
-use std::collections::VecDeque;
+use std::{collections::VecDeque, sync::Arc};
 
 use proptest::prelude::*;
 use tokio::runtime::Builder;
 
-use cuprate_consensus_context::rx_vms::{get_last_rx_seed_heights, RandomXVmCache};
+use cuprate_consensus_context::rx_vms::{get_last_rx_seed_heights, RandomXVm, RandomXVmCache};
 use cuprate_consensus_rules::{
-    blocks::{is_randomx_seed_height, randomx_seed_height},
+    blocks::{is_randomx_seed_height, randomx_seed_height, RX_SEEDHASH_EPOCH_BLOCKS},
     HardFork,
 };
 
@@ -38,17 +38,47 @@ fn rx_heights_consistent() {
 
 #[tokio::test]
 async fn rx_vm_created_on_hf_12() {
-    let db = DummyDatabaseBuilder::default().finish(Some(10));
+    let chain_height = RX_SEEDHASH_EPOCH_BLOCKS + 1;
+    let db = DummyDatabaseBuilder::default().finish(Some(chain_height));
 
-    let mut cache = RandomXVmCache::init_from_chain_height(10, &HardFork::V11, db)
+    let mut cache = RandomXVmCache::init_from_chain_height(chain_height, &HardFork::V11, db)
         .await
         .unwrap();
 
     assert!(cache.vms.is_empty());
-    cache.new_block(11, &[30; 32]);
-    cache.get_vms().await;
+    let &(older_height, older_seed) = cache.seeds.back().unwrap();
+    let prebuilt = Arc::new(RandomXVm::new(&older_seed).unwrap());
+    cache.add_vm((older_seed, Arc::clone(&prebuilt)));
 
-    assert!(!cache.vms.is_empty());
+    let vms = cache.get_vms().await;
+    assert!(Arc::ptr_eq(&vms[&older_height], &prebuilt));
+    assert!(vms.contains_key(&RX_SEEDHASH_EPOCH_BLOCKS));
+}
+
+#[tokio::test]
+async fn rx_vm_rollback_to_seed_height() {
+    let seed_height = RX_SEEDHASH_EPOCH_BLOCKS;
+    let db = DummyDatabaseBuilder::default().finish(Some(seed_height + 1));
+    let original =
+        RandomXVmCache::init_from_chain_height(seed_height + 1, &HardFork::V16, db.clone())
+            .await
+            .unwrap();
+
+    // In the second case the cache must also restore the older seed and its VM.
+    for old_tip in [seed_height + 1, seed_height + RX_SEEDHASH_EPOCH_BLOCKS] {
+        let mut cache = original.clone();
+        for height in seed_height + 1..=old_tip {
+            cache.new_block(height, &[1; 32]);
+        }
+        cache
+            .pop_blocks_main_chain(seed_height + 1, db.clone())
+            .await
+            .unwrap();
+        assert_eq!(cache.seeds, original.seeds);
+        let vms = cache.get_vms().await;
+        assert!(Arc::ptr_eq(&vms[&seed_height], &original.vms[&seed_height]));
+        assert!(vms.contains_key(&0));
+    }
 }
 
 #[tokio::test]
@@ -66,7 +96,7 @@ async fn rx_vm_pop_blocks() {
     }
 
     cloned_cache
-        .pop_blocks_main_chain(1_999_999, db.clone())
+        .pop_blocks_main_chain(2_000_000, db.clone())
         .await
         .unwrap();
 
@@ -79,7 +109,7 @@ async fn rx_vm_pop_blocks() {
     }
 
     cloned_cache
-        .pop_blocks_main_chain(1_999_999, db)
+        .pop_blocks_main_chain(2_000_000, db)
         .await
         .unwrap();
 
