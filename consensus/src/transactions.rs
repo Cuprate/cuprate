@@ -536,16 +536,16 @@ where
                     }
                 } else {
                     // an output with a time-lock was used, check if it was time-based.
-                    let youngest_timebased_lock = ring
+                    let latest_timebased_lock = ring
                         .time_locked_outs
                         .iter()
                         .filter_map(|lock| match lock {
                             Timelock::Time(time) => Some(time),
                             Timelock::None | Timelock::Block(_) => None,
                         })
-                        .min();
+                        .max();
 
-                    if let Some(time) = youngest_timebased_lock {
+                    if let Some(time) = latest_timebased_lock {
                         // time-based lock used.
                         CachedVerificationState::ValidAtHashAndHFWithTimeBasedLock {
                             block_hash: top_hash,
