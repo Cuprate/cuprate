@@ -188,14 +188,14 @@ impl RandomXVmCache {
     /// Removes all the RandomX VMs above the `new_height`.
     pub async fn pop_blocks_main_chain<D: Database + Clone>(
         &mut self,
-        new_height: usize,
+        new_chain_height: usize,
         database: D,
     ) -> Result<(), ContextCacheError> {
-        self.seeds.retain(|(height, _)| *height <= new_height);
-        self.vms.retain(|height, _| *height <= new_height);
+        self.seeds.retain(|(height, _)| *height < new_chain_height);
+        self.vms.retain(|height, _| *height < new_chain_height);
 
         if self.seeds.len() < RX_SEEDS_CACHED {
-            let seed_heights = get_last_rx_seed_heights(new_height, RX_SEEDS_CACHED)
+            let seed_heights = get_last_rx_seed_heights(new_chain_height - 1, RX_SEEDS_CACHED)
                 .split_at(self.seeds.len())
                 .1
                 .to_vec();

@@ -71,7 +71,7 @@ async fn rx_vm_rollback_to_seed_height() {
             cache.new_block(height, &[1; 32]);
         }
         cache
-            .pop_blocks_main_chain(seed_height, db.clone())
+            .pop_blocks_main_chain(seed_height + 1, db.clone())
             .await
             .unwrap();
         assert_eq!(cache.seeds, original.seeds);
@@ -96,7 +96,7 @@ async fn rx_vm_pop_blocks() {
     }
 
     cloned_cache
-        .pop_blocks_main_chain(1_999_999, db.clone())
+        .pop_blocks_main_chain(2_000_000, db.clone())
         .await
         .unwrap();
 
@@ -109,7 +109,7 @@ async fn rx_vm_pop_blocks() {
     }
 
     cloned_cache
-        .pop_blocks_main_chain(1_999_999, db)
+        .pop_blocks_main_chain(2_000_000, db)
         .await
         .unwrap();
 
