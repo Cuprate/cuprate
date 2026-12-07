@@ -1,17 +1,17 @@
 [book]
-authors = ["Cuprate Contributors"]
-language = "en"
-multilingual = false
-src = "src"
-title = "Cuprate Architecture"
+authors            = ["Cuprate Contributors"]
+language           = "en"
+multilingual       = false
+src                = "src"
+title              = "Cuprate Architecture"
 git-repository-url = "https://github.com/Cuprate/architecture-book"
 
 [preprocessor.last-changed]
-command = "mdbook-last-changed"
+command  = "mdbook-last-changed"
 renderer = ["html"]
 
 [output.html]
-default-theme = "ayu"
+default-theme        = "ayu"
 preferred-dark-theme = "ayu"
-git-repository-url = "https://github.com/Cuprate/architecture-book"
-additional-css = ["last-changed.css"]
+git-repository-url   = "https://github.com/Cuprate/architecture-book"
+additional-css       = ["last-changed.css"]

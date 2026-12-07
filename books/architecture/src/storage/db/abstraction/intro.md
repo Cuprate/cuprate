@@ -1,7 +1,9 @@
 # Abstraction
+
 This next section details how `cuprate_database` abstracts multiple database backends into 1 API.
 
 ## Diagram
+
 A simple diagram describing the responsibilities/relationship of `cuprate_database`.
 
 ```text

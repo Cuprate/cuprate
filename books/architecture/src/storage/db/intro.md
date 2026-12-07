@@ -1,4 +1,5 @@
 # Database abstraction
+
 [`cuprate_database`](https://doc.cuprate.org/cuprate_database) is Cuprate’s database abstraction.
 
 This crate abstracts various database backends with `trait`s.
@@ -13,6 +14,7 @@ All backends have the following attributes:
 - Allows concurrent readers
 
 The currently implemented backends are:
+
 - [`heed`](https://github.com/meilisearch/heed) (LMDB)
 - [`redb`](https://github.com/cberner/redb)
 

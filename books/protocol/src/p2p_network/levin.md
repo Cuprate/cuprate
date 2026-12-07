@@ -10,7 +10,7 @@ of buckets that will be combined into a single message.
 ### Bucket Format
 
 | Field  | Type                          | Size (bytes) |
-|--------|-------------------------------|--------------|
+| ------ | ----------------------------- | ------------ |
 | Header | [BucketHeader](#bucketheader) | 33           |
 | Body   | bytes                         | dynamic      |
 
@@ -19,7 +19,7 @@ of buckets that will be combined into a single message.
 Format[^header-format]:
 
 | Field            | Type   | Size (bytes) |
-|------------------|--------|--------------|
+| ---------------- | ------ | ------------ |
 | Signature        | LE u64 | 8            |
 | Size             | LE u64 | 8            |
 | Expect Response  | bool   | 1            |
@@ -32,7 +32,7 @@ Format[^header-format]:
 
 The signature field is fixed for every bucket and is used to tell apart peers running different protocols.
 
-Its value should be `0x0101010101012101` [^signature]
+Its value should be `0x0101010101012101`[^signature]
 
 #### Size
 

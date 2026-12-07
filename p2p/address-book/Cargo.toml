@@ -1,25 +1,24 @@
 [package]
-name = "cuprate-address-book"
+name    = "cuprate-address-book"
 version = "0.1.0"
+authors = ["Boog900"]
 edition = "2021"
 license = "MIT"
-authors = ["Boog900"]
-
 
 [dependencies]
-cuprate-constants   = { workspace = true }
-cuprate-pruning     = { workspace = true }
-cuprate-p2p-core    = { workspace = true, features = ["borsh"] }
+cuprate-constants = { workspace = true }
+cuprate-p2p-core  = { workspace = true, features = ["borsh"] }
+cuprate-pruning   = { workspace = true }
 
-tower = { workspace = true, features = ["util"] }
-tokio = { workspace = true, features = ["time", "fs", "rt"]}
+tokio      = { workspace = true, features = ["time", "fs", "rt"] }
 tokio-util = { workspace = true, features = ["time"] }
+tower      = { workspace = true, features = ["util"] }
 
 futures = { workspace = true, features = ["std"] }
 
+indexmap  = { workspace = true, features = ["std"] }
 thiserror = { workspace = true }
-tracing = { workspace = true, features = ["std", "attributes"] }
-indexmap = { workspace = true, features = ["std"] }
+tracing   = { workspace = true, features = ["std", "attributes"] }
 
 rand = { workspace = true, features = ["std", "std_rng"] }
 
@@ -28,7 +27,7 @@ borsh = { workspace = true, features = ["derive", "std"] }
 [dev-dependencies]
 cuprate-test-utils = { workspace = true }
 
-tokio = { workspace = true, features = ["rt-multi-thread", "macros"]}
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 
 [lints]
 workspace = true

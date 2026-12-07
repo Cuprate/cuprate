@@ -36,7 +36,7 @@ ID: `2002`[^notify-new-transactions-id]
 ID: `2003`[^notify-request-get-objects-id]
 
 | Fields   | Type                                               | Description                                                |
-|----------|----------------------------------------------------|------------------------------------------------------------|
+| -------- | -------------------------------------------------- | ---------------------------------------------------------- |
 | `blocks` | A vector of [u8; 32] serialized as a single string | The block IDs requested                                    |
 | `prune`  | bool                                               | True if we want the blocks in pruned form, false otherwise |
 
@@ -55,7 +55,7 @@ ID: `2004`[^notify-response-get-objects-id]
 ID: `2006`[^notify-request-chain-id]
 
 | Fields      | Type                                               | Description                                                                                           |
-|-------------|----------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| ----------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `block_ids` | A vector of [u8; 32] serialized as a single string | A list of block IDs in reverse chronological order, the top and genesis block will always be included |
 | `prune`     | bool                                               | True if we want the response to contain pruned blocks, false otherwise                                |
 
@@ -64,7 +64,7 @@ ID: `2006`[^notify-request-chain-id]
 ID: `2007`[^notify-response-chain-entry-id]
 
 | Fields                        | Type                                               | Description                                    |
-|-------------------------------|----------------------------------------------------|------------------------------------------------|
+| ----------------------------- | -------------------------------------------------- | ---------------------------------------------- |
 | `start_height`                | u64                                                | The start height of the entry                  |
 | `total_height`                | u64                                                | The height of the peer's blockchain            |
 | `cumulative_difficulty`       | u64                                                | The low 64 bits of the cumulative difficulty   |
@@ -87,7 +87,7 @@ ID: `2008`[^notify-new-fluffy-block-id]
 ID: `2009`[^notify-request-fluffy-missing-tx-id]
 
 | Fields                      | Type                                          | Description                                |
-|-----------------------------|-----------------------------------------------|--------------------------------------------|
+| --------------------------- | --------------------------------------------- | ------------------------------------------ |
 | `block_hash`                | [u8; 32] serialized as a string               | The block hash txs are needed from         |
 | `current_blockchain_height` | u64                                           | The current chain height                   |
 | `missing_tx_indices`        | A vector of u64 serialized as a single string | The indices of the needed txs in the block |

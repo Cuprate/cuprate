@@ -1,4 +1,5 @@
 # Thread model
+
 The base database abstractions themselves are not concerned with parallelism, they are mostly functions to be called from a single-thread.
 
 However, the `cuprate_database_service` API, _does_ have a thread model backing it.
@@ -7,10 +8,12 @@ When a `Service`'s init() function is called, threads will be spawned and
 maintained until the user drops (disconnects) the returned handles.
 
 The current behavior for thread count is:
+
 - [1 writer thread](https://github.com/Cuprate/cuprate/blob/0941f68efcd7dfe66124ad0c1934277f47da9090/storage/service/src/service/write.rs#L48-L52)
 - [As many reader threads as there are system threads](https://github.com/Cuprate/cuprate/blob/0941f68efcd7dfe66124ad0c1934277f47da9090/storage/service/src/reader_threads.rs#L44-L49)
 
 For example, on a system with 32-threads, `cuprate_database_service` will spawn:
+
 - 1 writer thread
 - 32 reader threads
 

@@ -1,12 +1,12 @@
 [package]
 name        = "cuprate-constants"
 version     = "0.1.0"
-edition     = "2021"
-description = "Constant/static data used throughout Cuprate"
-license     = "MIT"
 authors     = ["hinto-janai"]
-repository  = "https://github.com/Cuprate/cuprate/tree/main/constants"
+edition     = "2021"
 keywords    = ["cuprate", "constants"]
+license     = "MIT"
+repository  = "https://github.com/Cuprate/cuprate/tree/main/constants"
+description = "Constant/static data used throughout Cuprate"
 
 [features]
 default = []

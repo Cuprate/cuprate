@@ -11,7 +11,7 @@ Support flags specify any protocol extensions the peer supports, currently only 
 ### Basic Node Data [^b-n-d] { #basic-node-data }
 
 | Fields                 | Type                                  | Description                                                                               |
-|------------------------|---------------------------------------|-------------------------------------------------------------------------------------------|
+| ---------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `network_id`           | A UUID (epee string)                  | A fixed constant value for a specific network (mainnet,testnet,stagenet)                  |
 | `my_port`              | u32                                   | The peer's inbound port, if the peer does not want inbound connections this should be `0` |
 | `rpc_port`             | u16                                   | The peer's RPC port, if the peer does not want inbound connections this should be `0`     |
@@ -22,7 +22,7 @@ Support flags specify any protocol extensions the peer supports, currently only 
 ### Core Sync Data [^c-s-d] { #core-sync-data }
 
 | Fields                        | Type                   | Description                                                   |
-|-------------------------------|------------------------|---------------------------------------------------------------|
+| ----------------------------- | ---------------------- | ------------------------------------------------------------- |
 | `current_height`              | u64                    | The current chain height                                      |
 | `cumulative_difficulty`       | u64                    | The low 64 bits of the cumulative difficulty                  |
 | `cumulative_difficulty_top64` | u64                    | The high 64 bits of the cumulative difficulty                 |
@@ -48,7 +48,6 @@ Network addresses are serialized differently than other types, the needed fields
 | `m_ip`   | u32  | The IPv4 address |
 | `m_port` | u16  | The port         |
 
-
 #### IPv6
 
 `type = 2`
@@ -69,7 +68,7 @@ TODO:
 ### Peer List Entry Base [^pl-entry-base] { #peer-list-entry-base }
 
 | Fields                 | Type                                | Description                                                                                           |
-|------------------------|-------------------------------------|-------------------------------------------------------------------------------------------------------|
+| ---------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `adr`                  | [Network Address](#network-address) | The address of the peer                                                                               |
 | `id`                   | u64                                 | The random, self assigned, ID of this node                                                            |
 | `last_seen`            | i64                                 | A field marking when this peer was last seen, although this is zeroed before sending over the network |
@@ -87,7 +86,7 @@ TODO:
 ### Block Complete Entry [^bc-entry] { #block-complete-entry }
 
 | Fields         | Type                | Description                                               |
-|----------------|---------------------|-----------------------------------------------------------|
+| -------------- | ------------------- | --------------------------------------------------------- |
 | `pruned`       | bool                | True if the block is pruned, false otherwise              |
 | `block`        | bytes (epee string) | The block blob                                            |
 | `block_weight` | u64                 | The block's weight                                        |

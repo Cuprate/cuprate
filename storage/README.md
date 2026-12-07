@@ -1,4 +1,5 @@
 # Storage
+
 This subdirectory contains all things related to the on-disk storage of data within Cuprate.
 
 See <https://architecture.cuprate.org/storage/intro.html> for design documentation

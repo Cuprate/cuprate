@@ -11,7 +11,6 @@ respond with a [timed sync response](../levin/admin.md#timed-sync-response)
 
 - The core sync data is not malformed.[^core-sync-data-checks]
 
-
 ### Timed Sync Response Checks
 
 - The core sync data is not malformed.[^core-sync-data-checks]
@@ -25,4 +24,3 @@ respond with a [timed sync response](../levin/admin.md#timed-sync-response)
 [^max-peer-list-res]: <https://github.com/monero-project/monero/blob/cc73fe71162d564ffda8e549b79a350bca53c454/src/p2p/net_node.inl#L2170>
 
 [^peers-all-in-same-zone]: <https://github.com/monero-project/monero/blob/cc73fe71162d564ffda8e549b79a350bca53c454/src/p2p/net_node.inl#L2182>
-

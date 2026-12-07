@@ -16,8 +16,6 @@
    1. [Block downloader](#the-block-downloader)
 5. [Database](#database)
 
-
-
 ### Introduction
 
 This document outlines the initial plan for Cuprate, a Rust Monero node. Currently, Monero only
@@ -37,7 +35,7 @@ extensive middleware, for tasks such as routing requests and timeouts.
 
 ### P2P
 
-Cuprates P2P takes heavy inspiration from Zebra. The P2P crate will abstract the network into one endpoint,  
+Cuprates P2P takes heavy inspiration from Zebra. The P2P crate will abstract the network into one endpoint,\
 meaning other parts of the node will have no P2P code except from sending requests to this one endpoint.
 This endpoint will be made of a few different tower::Services for the different routing methods, the most
 simple method is to use a load balancing algorithm to send a request to one peer.
@@ -45,7 +43,7 @@ simple method is to use a load balancing algorithm to send a request to one peer
 The peer to peer part of Cuprate will be split into multiple crates:
 
 | Name                | Short Description                                                                                              |
-|---------------------|----------------------------------------------------------------------------------------------------------------|
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
 | levin-cuprate       | A library containing the levin header format.                                                                  |
 | monero-wire         | A library containing all Monero P2P messages built on-top of `levin-cuprate`.                                  |
 | monero-p2p          | A library defining the network zone abstraction and individual peer logic (handshakes etc).                    |
@@ -122,8 +120,8 @@ peer but a request for a block may only need to go to a single peer.
 To allow splitting the endpoint into multiple tower::Services a `PeerSet` will be defined that will be shared between the services and is the structure
 that holds on the currently connected peer on a certain network. The tower::Services will use this `PeerSet` to get peers to route requests to.
 
-`cuprate-p2p` will also have a block downloader which will be a `futures::Stream`, it will use the `PeerSet` to find the chain with the highest cumulative 
-difficulty and download that chain, when it gets a block it will pass it back through the `Stream`. 
+`cuprate-p2p` will also have a block downloader which will be a `futures::Stream`, it will use the `PeerSet` to find the chain with the highest cumulative
+difficulty and download that chain, when it gets a block it will pass it back through the `Stream`.
 
 #### dandelion-pp
 

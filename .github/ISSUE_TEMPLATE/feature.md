@@ -1,10 +1,9 @@
 ---
 name: ✨ Feature request
 about: Request a feature
-title: ''
+title: ""
 labels: ["C-request"]
-assignees: ''
-
+assignees: ""
 ---
 
 <!--
@@ -12,10 +11,13 @@ Note: Please search to see if an issue already exists for this request, or if th
 -->
 
 ## Feature
+
 What is the feature you're requesting?
 
 ## Why
+
 Why should your feature be added?
 
 ## Additional context
+
 Add any other context or screenshots about the feature request.

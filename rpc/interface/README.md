@@ -1,4 +1,5 @@
 # `cuprate-rpc-interface`
+
 This crate provides Cuprate's RPC _interface_.
 
 This crate is _not_ a standalone RPC server, it is just the interface.
@@ -25,10 +26,12 @@ The main handler used by Cuprate is implemented in the `cuprate-rpc-handler` cra
 it implements the standard RPC handlers modeled after `monerod`.
 
 # Purpose
+
 `cuprate-rpc-interface` is built on-top of [`axum`],
 which is the crate _actually_ handling everything.
 
 This crate simply handles:
+
 - Registering endpoint routes (e.g. `/get_block.bin`)
 - Defining handler function signatures
 - (De)serialization of requests/responses (JSON-RPC, binary, JSON)
@@ -36,17 +39,20 @@ This crate simply handles:
 The actual server details are all handled by the [`axum`] and [`tower`] ecosystem.
 
 The proper usage of this crate is to:
+
 1. Implement a [`RpcHandler`]
 2. Use it with [`RouterBuilder`] to generate an
    [`axum::Router`] with all Monero RPC routes set
 3. Do whatever with it
 
 # The [`RpcHandler`]
+
 This is your [`tower::Service`] that converts `Request`s into `Response`s,
 i.e. the "inner handler".
 
 Said concretely, `RpcHandler` is 3 `tower::Service`s where the
 request/response types are the 3 endpoint enums from [`cuprate_rpc_types`]:
+
 - [`JsonRpcRequest`](cuprate_rpc_types::json::JsonRpcRequest) & [`JsonRpcResponse`](cuprate_rpc_types::json::JsonRpcResponse)
 - [`BinRequest`](cuprate_rpc_types::bin::BinRequest) & [`BinResponse`](cuprate_rpc_types::bin::BinRequest)
 - [`OtherRequest`](cuprate_rpc_types::other::OtherRequest) & [`OtherResponse`](cuprate_rpc_types::other::OtherRequest)
@@ -63,14 +69,17 @@ The only state currently needed is [`RpcHandler::is_restricted`], which determin
 server is restricted or not, and thus, if some endpoints/methods are allowed or not.
 
 # Unknown endpoint behavior
+
 TODO: decide what this crate should return (per different endpoint)
 when a request is received to an unknown endpoint, including HTTP stuff, e.g. status code.
 
 # Unknown JSON-RPC method behavior
+
 TODO: decide what this crate returns when a `/json_rpc`
 request is received with an unknown method, including HTTP stuff, e.g. status code.
 
 # Example
+
 Example usage of this crate + starting an RPC server.
 
 This uses `RpcHandlerDummy` as the handler; it always responds with the
@@ -154,11 +163,12 @@ async fn main() {
 ```
 
 # Feature flags
+
 List of feature flags for `cuprate-rpc-interface`.
 
 All are enabled by default.
 
-| Feature flag | Does what |
-|--------------|-----------|
-| `serde`      | Enables serde on applicable types
-| `dummy`      | Enables the `RpcHandlerDummy` type
+| Feature flag | Does what                          |
+| ------------ | ---------------------------------- |
+| `serde`      | Enables serde on applicable types  |
+| `dummy`      | Enables the `RpcHandlerDummy` type |

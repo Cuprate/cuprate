@@ -1,4 +1,5 @@
 # RPC payment
+
 The RPC payment system in `monerod` is a [pseudo-deprecated](https://github.com/monero-project/monero/issues/8722)
 system that allows node operators to be compensated for RPC usage.
 

@@ -1,5 +1,5 @@
 [package]
-name = "cuprate-fast-sync"
+name    = "cuprate-fast-sync"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
@@ -9,31 +9,31 @@ name = "create-fs-file"
 path = "src/create.rs"
 
 [dependencies]
-cuprate-helper              = { workspace = true, features = ["fs"] }
-cuprate-blockchain          = { workspace = true }
-cuprate-consensus           = { workspace = true }
-cuprate-consensus-context   = { workspace = true }
-cuprate-hex                 = { workspace = true }
-cuprate-types               = { workspace = true }
-cuprate-p2p                 = { workspace = true }
-cuprate-p2p-core            = { workspace = true }
+cuprate-blockchain        = { workspace = true }
+cuprate-consensus         = { workspace = true }
+cuprate-consensus-context = { workspace = true }
+cuprate-helper            = { workspace = true, features = ["fs"] }
+cuprate-hex               = { workspace = true }
+cuprate-p2p               = { workspace = true }
+cuprate-p2p-core          = { workspace = true }
+cuprate-types             = { workspace = true }
 
-clap         = { workspace = true, features = ["derive", "std"] }
-fjall        = { workspace = true }
-hex          = { workspace = true }
-monero-oxide = { workspace = true }
-blake3       = { workspace = true }
-tokio        = { workspace = true, features = ["full"] }
-rayon        = { workspace = true }
-tower        = { workspace = true }
-serde_json   = { workspace = true, features = ["std"] }
+blake3             = { workspace = true }
+clap               = { workspace = true, features = ["derive", "std"] }
+fjall              = { workspace = true }
+futures            = { workspace = true, features = ["std"] }
+hex                = { workspace = true }
+monero-oxide       = { workspace = true }
+rayon              = { workspace = true }
+serde_json         = { workspace = true, features = ["std"] }
+tokio              = { workspace = true, features = ["full"] }
+tower              = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["std", "fmt"] }
-futures = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 proptest   = { workspace = true }
-tokio-test = { workspace = true }
 tempfile   = { workspace = true }
+tokio-test = { workspace = true }
 
 [lints]
 workspace = true

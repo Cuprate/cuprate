@@ -1,4 +1,5 @@
 # Common behavior
+
 The crates that build on-top of the database abstraction ([`cuprate_database`](https://doc.cuprate.org/cuprate_database))
 share some common behavior including but not limited to:
 
