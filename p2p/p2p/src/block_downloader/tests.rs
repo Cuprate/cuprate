@@ -83,8 +83,10 @@ proptest! {
 
                 assert_eq!(blocks.len() + 1, blockchain.blocks.len());
 
-                for (i, block) in blocks.into_iter().enumerate() {
-                    assert_eq!(&block, blockchain.blocks.get_index(i + 1).unwrap().1);
+                for (i, (block, txs)) in blocks.into_iter().enumerate() {
+                    let expected = blockchain.blocks.get_index(i + 1).unwrap().1;
+                    let txs = txs.into_iter().map(cuprate_types::Transaction::into_inner);
+                    assert_eq!(&(block.into_inner(), txs.collect::<Vec<_>>()), expected);
                 }
             }).await
         }).unwrap();
@@ -93,7 +95,7 @@ proptest! {
 
 #[tokio::test]
 async fn initial_search_rechecks_work_when_all_blocks_are_known() {
-    let block = cuprate_test_utils::data::BLOCK_V16_TX0.block.clone();
+    let block = cuprate_test_utils::data::BLOCK_V16_TX0.block.clone().into_inner();
     let genesis = block.header.previous;
     let mut blocks = IndexMap::from([(genesis, (block.clone(), vec![]))]);
     let known_chain = Arc::new(MockBlockchain {
