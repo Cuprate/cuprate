@@ -6,6 +6,7 @@ use axum::{
     extract::{FromRequest, Request, State},
     http::{header::CONTENT_TYPE, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
+    Json,
 };
 use serde::Deserialize;
 use tower::ServiceExt;
@@ -46,16 +47,10 @@ pub(crate) async fn json_rpc<H: RpcHandler>(
         _ => serde_json::to_writer(&mut json, &response),
     };
 
-    if result.is_err() {
-        json.clear();
-        serde_json::to_writer(
-            &mut json,
-            &JsonRpcResponse::<RpcResponse>::internal_error(response.id),
-        )
-        .expect("an error response always serializes");
+    match result {
+        Ok(()) => ([(CONTENT_TYPE, "application/json")], json).into_response(),
+        Err(_) => Json(JsonRpcResponse::<RpcResponse>::internal_error(response.id)).into_response(),
     }
-
-    ([(CONTENT_TYPE, "application/json")], json).into_response()
 }
 
 /// Handle a single request, returning its response.
