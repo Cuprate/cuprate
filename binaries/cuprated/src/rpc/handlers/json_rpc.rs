@@ -1100,7 +1100,6 @@ async fn add_aux_pow(
 }
 
 /// <https://github.com/monero-project/monero/blob/cc73fe71162d564ffda8e549b79a350bca53c454/src/rpc/core_rpc_server.cpp#L2072-L2207>
-#[expect(dead_code)]
 fn add_aux_pow_inner(
     _state: CupratedRpcHandler,
     _request: AddAuxPowRequest,
