@@ -224,3 +224,156 @@ fn write_binary_string(json: &mut Vec<u8>, bytes: &[u8]) {
     }
     json.push(b'"');
 }
+
+//---------------------------------------------------------------------------------------------------- Tests
+#[cfg(test)]
+mod test {
+    use std::{
+        future::{ready, Ready},
+        task::{Context, Poll},
+    };
+
+    use axum::body::to_bytes;
+    use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
+    use tower::Service;
+
+    use cuprate_rpc_types::{
+        bin::{BinRequest, BinResponse},
+        json::JsonRpcRequest,
+        other::{OtherRequest, OtherResponse},
+    };
+
+    use crate::RouterBuilder;
+
+    use super::*;
+
+    /// A mock [`RpcHandler`] that sends the JSON-RPC requests it gets to a channel.
+    #[derive(Clone)]
+    struct MockRpcHandler {
+        restricted: bool,
+        tx: UnboundedSender<JsonRpcRequest>,
+    }
+
+    impl RpcHandler for MockRpcHandler {
+        fn is_restricted(&self) -> bool {
+            self.restricted
+        }
+    }
+
+    impl Service<JsonRpcRequest> for MockRpcHandler {
+        type Response = RpcResponse;
+        type Error = anyhow::Error;
+        type Future = Ready<Result<Self::Response, Self::Error>>;
+
+        fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+            Poll::Ready(Ok(()))
+        }
+
+        fn call(&mut self, req: JsonRpcRequest) -> Self::Future {
+            self.tx.send(req).unwrap();
+
+            ready(Ok(RpcResponse::FlushTxpool(Default::default())))
+        }
+    }
+
+    impl Service<BinRequest> for MockRpcHandler {
+        type Response = BinResponse;
+        type Error = anyhow::Error;
+        type Future = Ready<Result<Self::Response, Self::Error>>;
+
+        fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+            Poll::Ready(Ok(()))
+        }
+
+        fn call(&mut self, _: BinRequest) -> Self::Future {
+            unimplemented!("`/json_rpc` should not need binary requests!")
+        }
+    }
+
+    impl Service<OtherRequest> for MockRpcHandler {
+        type Response = OtherResponse;
+        type Error = anyhow::Error;
+        type Future = Ready<Result<Self::Response, Self::Error>>;
+
+        fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+            Poll::Ready(Ok(()))
+        }
+
+        fn call(&mut self, _: OtherRequest) -> Self::Future {
+            unimplemented!("`/json_rpc` should not need other requests!")
+        }
+    }
+
+    /// Sends `body` to `/json_rpc`.
+    ///
+    /// Returns the response body and the requests that reached the handler.
+    async fn post(restricted: bool, body: &str) -> (String, UnboundedReceiver<JsonRpcRequest>) {
+        let (tx, rx) = mpsc::unbounded_channel();
+        let router = RouterBuilder::new()
+            .json_rpc()
+            .build()
+            .with_state(MockRpcHandler { restricted, tx });
+
+        let request = Request::post("/json_rpc")
+            .header(CONTENT_TYPE, "application/json")
+            .body(body.to_owned())
+            .unwrap();
+        let response = router.oneshot(request).await.unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+
+        (String::from_utf8(body.into()).unwrap(), rx)
+    }
+
+    /// Tests that a notification reaches the handler, but is not responded to.
+    #[tokio::test]
+    async fn notification() {
+        let (response, mut rx) = post(false, r#"{"jsonrpc":"2.0","method":"flush_txpool"}"#).await;
+
+        assert_eq!(response, "");
+
+        let req = rx.try_recv().unwrap();
+        assert!(matches!(req, JsonRpcRequest::FlushTxpool(_)));
+    }
+
+    /// Tests that a restricted method cannot be called on a restricted server by omitting `id`.
+    #[tokio::test]
+    async fn restricted_notification() {
+        let (_, mut rx) = post(true, r#"{"jsonrpc":"2.0","method":"flush_txpool"}"#).await;
+
+        assert!(rx.try_recv().is_err());
+    }
+
+    /// Tests that bad requests are responded to with the correct error and `id`.
+    #[tokio::test]
+    async fn errors() {
+        // Test values: (request, expected_response)
+        let array: [(&str, JsonRpcResponse<RpcResponse>); 6] = [
+            ("{", JsonRpcResponse::parse_error(Id::Null)),
+            (r#"{"id":1}"#, JsonRpcResponse::invalid_request(Id::Num(1))),
+            (
+                r#"{"jsonrpc":"2.0","id":1,"method":"unknown"}"#,
+                JsonRpcResponse::method_not_found(Id::Num(1)),
+            ),
+            (
+                r#"{"jsonrpc":"2.0","id":1,"method":"on_get_block_hash","params":[]}"#,
+                JsonRpcResponse::invalid_params(Id::Num(1)),
+            ),
+            // Restricted methods must look like they do not exist, even with bad parameters.
+            (
+                r#"{"jsonrpc":"2.0","id":1,"method":"flush_txpool"}"#,
+                JsonRpcResponse::method_not_found(Id::Num(1)),
+            ),
+            (
+                r#"{"jsonrpc":"2.0","id":1,"method":"flush_txpool","params":{"txids":1}}"#,
+                JsonRpcResponse::method_not_found(Id::Num(1)),
+            ),
+        ];
+
+        for (request, expected) in array {
+            let (response, _) = post(true, request).await;
+            assert_eq!(response, serde_json::to_string(&expected).unwrap());
+        }
+    }
+}
