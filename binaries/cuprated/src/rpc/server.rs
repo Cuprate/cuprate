@@ -18,12 +18,13 @@ use hyper_util::{
 use tokio::{
     net::{TcpListener, TcpStream},
     task::JoinSet,
-    time::timeout,
+    time::{interval, timeout},
 };
 use tokio_util::{
     sync::CancellationToken,
     time::{delay_queue::Key, DelayQueue},
 };
+use tower::{util::option_layer, Layer};
 use tower_http::{limit::RequestBodyLimitLayer, timeout::RequestBodyDeadlineLayer};
 use tracing::{debug, error, info, warn};
 
@@ -32,7 +33,11 @@ use cuprate_rpc_interface::RouterBuilder;
 
 use crate::{
     config::{restricted_rpc_port, unrestricted_rpc_port, RpcConfig},
-    rpc::{timeout::WriteTimeout, CupratedRpcHandler},
+    rpc::{
+        ratelimit::{RateLimitConfig, RateLimitLayer, RpcRateLimitCache},
+        timeout::WriteTimeout,
+        CupratedRpcHandler,
+    },
     txpool::IncomingTxHandler,
     LaunchContext,
 };
@@ -51,6 +56,9 @@ const RPC_FAILURE_KEEP_ALIVE: Duration = Duration::from_secs(5);
 
 /// The amount of time banned IP addresses are unable to be served.
 const RPC_BAN_PERIOD: Duration = Duration::from_secs(3);
+
+/// How often the server removes full, unused rate limit budgets.
+const RPC_RATE_LIMIT_SWEEP_INTERVAL: Duration = Duration::from_secs(2);
 
 /// Initialize the RPC server(s).
 ///
@@ -122,6 +130,26 @@ pub(crate) async fn init_rpc_servers(
         // Initialize RPC handler service.
         let rpc_handler = CupratedRpcHandler::new(restricted, tx_handler.clone(), launch_ctx);
 
+        // Initialize the per IP rate limit configuration.
+        let rate_limit_config = if restricted {
+            RateLimitConfig::new(
+                config.restricted.max_budget_size,
+                config.restricted.income_size,
+                config.restricted.max_budget_time,
+                config.restricted.income_time,
+            )
+        } else {
+            RateLimitConfig::new(
+                config.unrestricted.max_budget_size,
+                config.unrestricted.income_size,
+                config.unrestricted.max_budget_time,
+                config.unrestricted.income_time,
+            )
+        };
+
+        // Initialize the per IP rate limit cache.
+        let rate_limit_cache = rate_limit_config.map(RpcRateLimitCache::new);
+
         // Initialize Axum RPC router.
         let rpc_router = init_rpc_router(rpc_handler, request_byte_limit, rpc_body_read_timeout);
 
@@ -133,6 +161,7 @@ pub(crate) async fn init_rpc_servers(
             rpc_send_timeout,
             rpc_header_read_timeout,
             rpc_limit_cache,
+            rate_limit_cache,
             rpc_router,
         );
 
@@ -214,6 +243,8 @@ struct RpcServer {
     rpc: Router,
     /// The connection limit cache of this server.
     ip_limit_cache: RpcLimitCache,
+    /// The rate limit cache of this server. `None` if rate limiting is disabled.
+    rate_limit_cache: Option<RpcRateLimitCache>,
     // Socket timeouts
     send_timeout: Duration,
     header_read_timeout: Duration,
@@ -226,11 +257,13 @@ impl RpcServer {
         send_timeout: Duration,
         header_read_timeout: Duration,
         ip_limit_cache: RpcLimitCache,
+        rate_limit_cache: Option<RpcRateLimitCache>,
         rpc: Router,
     ) -> Self {
         Self {
             rpc,
             ip_limit_cache,
+            rate_limit_cache,
             send_timeout,
             header_read_timeout,
             rpc_tasks: JoinSet::new(),
@@ -244,6 +277,8 @@ impl RpcServer {
         listener: TcpListener,
         shutdown_token: CancellationToken,
     ) -> Result<(), Error> {
+        let mut rate_limit_sweep = interval(RPC_RATE_LIMIT_SWEEP_INTERVAL);
+
         loop {
             tokio::select! {
                 res = listener.accept() => {
@@ -260,8 +295,9 @@ impl RpcServer {
 
                     let ip = remote_addr.ip().to_canonical();
 
-                    // Excluded IPs bypass ban and connection limits
-                    if !self.ip_limit_cache.is_excluded(ip) {
+                    // Excluded IPs bypass ban, connection and rate limits
+                    let excluded = self.ip_limit_cache.is_excluded(ip);
+                    if !excluded {
                         // Check if IP is banned and connection limits.
                         if self.ip_limit_cache.is_ip_banned(ip)
                         || !self.ip_limit_cache.check_and_track_connection(ip)
@@ -271,7 +307,14 @@ impl RpcServer {
                         }
                     }
 
-                    self.serve(socket, remote_addr, shutdown_token.clone());
+                    // Many clients can share a loopback address, for example through a Tor daemon.
+                    let rate_limit = self
+                        .rate_limit_cache
+                        .as_mut()
+                        .filter(|_| !excluded && !ip.is_loopback())
+                        .map(|cache| cache.layer(ip));
+
+                    self.serve(socket, remote_addr, rate_limit, shutdown_token.clone());
                 },
                 Some(res) = self.rpc_tasks.join_next() => {
                     let (addr, serve_failed) = res?;
@@ -288,6 +331,11 @@ impl RpcServer {
                     // for `RPC_BAN_PERIOD` seconds if it reaches `RPC_FAILURE_BAN_THRESHOLD` failures.
                     if serve_failed {
                         self.ip_limit_cache.increment_serve_failure(&ip);
+                    }
+                }
+                _ = rate_limit_sweep.tick(), if self.rate_limit_cache.is_some() => {
+                    if let Some(rate_limit_cache) = &mut self.rate_limit_cache {
+                        rate_limit_cache.sweep();
                     }
                 }
                 Some(expiry) = self.ip_limit_cache.per_ip_failures_expiry.next() => {
@@ -331,9 +379,11 @@ impl RpcServer {
         &mut self,
         socket: TcpStream,
         remote_addr: SocketAddr,
+        rate_limit: Option<RateLimitLayer>,
         shutdown_token: CancellationToken,
     ) {
-        let rpc = self.rpc.clone();
+        let rate_limited = rate_limit.is_some();
+        let rpc = option_layer(rate_limit).layer(self.rpc.clone());
         let send_timeout = self.send_timeout;
         let header_read_timeout = self.header_read_timeout;
 
@@ -343,7 +393,9 @@ impl RpcServer {
             let mut builder = http1::Builder::new();
             builder
                 .timer(TokioTimer::new())
-                .header_read_timeout(header_read_timeout);
+                .header_read_timeout(header_read_timeout)
+                // Finish a request after its client disconnects, so its budgets are debited in full.
+                .half_close(rate_limited);
 
             let connection =
                 builder.serve_connection(TokioIo::new(socket), TowerToHyperService::new(rpc));
