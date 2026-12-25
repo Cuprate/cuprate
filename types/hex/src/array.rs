@@ -6,6 +6,7 @@
 use std::{
     borrow::Borrow,
     ops::{Deref, DerefMut},
+    str::FromStr,
 };
 
 use hex::{FromHex, FromHexError};
@@ -127,9 +128,9 @@ impl<const N: usize> TryFrom<String> for Hex<N> {
     }
 }
 
-impl<const N: usize> TryFrom<&str> for Hex<N> {
-    type Error = FromHexError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl<const N: usize> FromStr for Hex<N> {
+    type Err = FromHexError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         let mut bytes = [0; N];
         hex::decode_to_slice(value, &mut bytes).map(|()| Self(bytes))
     }

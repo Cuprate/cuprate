@@ -1,5 +1,3 @@
-#![expect(clippy::allow_attributes, reason = "usage inside macro")]
-
 use std::{
     collections::{BTreeMap, HashMap},
     future::ready,
@@ -132,7 +130,7 @@ macro_rules! test_verify_valid_v2_tx {
     ) => {
 
         #[tokio::test]
-        #[allow(const_item_mutation)]
+        #[expect(const_item_mutation)]
         async fn $test_name() {
             let members = vec![
                 $($(($idx,

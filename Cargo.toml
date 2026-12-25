@@ -387,6 +387,10 @@ duration_suboptimal_units = "deny"
 self_only_used_in_recursion = "deny"
 coerce_container_to_any = "deny"
 volatile_composites = "deny"
+bufreader_stdin = "deny"
+deprecated_attributes_without_since = "deny"
+deprecated_attributes_without_note = "deny"
+ifs_as_logical_ops = "deny"
 
 # Warm
 cast_possible_truncation = "deny"
@@ -458,6 +462,7 @@ undocumented_unsafe_blocks = "deny"
 wildcard_enum_match_arm = "deny"
 # definition_in_module_root = "deny"
 # rest_pattern_accessible_field = "deny"
+# must_use_without_reason = "deny"
 
 [workspace.lints.rust]
 # Cold
