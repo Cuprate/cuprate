@@ -47,4 +47,12 @@ pub trait RpcHandler:
     /// will automatically be denied access when using the
     /// [`axum::Router`] provided by [`RouterBuilder`](crate::RouterBuilder).
     fn is_restricted(&self) -> bool;
+
+    /// Is the client of this [`RpcHandler`] over its rate limit?
+    ///
+    /// While this returns `true`, the valid calls of a JSON-RPC batch are answered with
+    /// `-32005 Limit exceeded` instead of being run, and its notifications are dropped.
+    fn is_over_limit(&self) -> bool {
+        false
+    }
 }

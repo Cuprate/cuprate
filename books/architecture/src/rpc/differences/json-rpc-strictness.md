@@ -102,18 +102,40 @@ Response:
 ```
 
 ## Responding to notifications
-> TODO: decide on Cuprate behavior <https://github.com/Cuprate/cuprate/pull/233#discussion_r1704611186>
-
 Requests that have no `id` field are "notifications".
 
 [The JSON-RPC 2.0 specification states that requests without
 an `id` field must _not_ be responded to](https://www.jsonrpc.org/specification#notification).
+
+`monerod` responds to them anyway. Cuprate follows the specification: the
+method still runs, but the response is an empty HTTP `200` body.
 
 Example:
 ```bash
 curl \
 	http://127.0.0.1:18081/json_rpc \
 	-d '{"jsonrpc":"2.0","method":"get_block_count"}' \
+	-H 'Content-Type: application/json'
+```
+
+## Batching
+[The JSON-RPC 2.0 specification allows a batch of requests
+to be sent as an array](https://www.jsonrpc.org/specification#batch).
+
+`monerod` does not support this. It reads `method` off the root object of
+the body, so an array is answered with failure, see
+[here](https://github.com/monero-project/monero/blob/893916ad091a92e765ce3241b94e706ad012b62a/contrib/epee/include/net/http_server_handlers_map2.h#L141-L166).
+
+Cuprate supports batching. Empty batches are rejected as invalid.
+Entries run one at a time, so a batch costs no more than sending its entries as single requests.
+Each response is sent as soon as it is ready. Once the client is over its rate limit, valid calls are
+answered with `-32005 Limit exceeded` instead of being run, and notifications are dropped.
+
+Example:
+```bash
+curl \
+	http://127.0.0.1:18081/json_rpc \
+	-d '[{"jsonrpc":"2.0","id":"0","method":"get_block_count"},{"jsonrpc":"2.0","id":"1","method":"get_info"}]' \
 	-H 'Content-Type: application/json'
 ```
 

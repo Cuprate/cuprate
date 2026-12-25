@@ -21,7 +21,7 @@ use cuprate_txpool::service::TxpoolReadHandle;
 use crate::{
     blockchain::{BlockchainManagerHandle, BlockchainSyncerHandle},
     monitor::TaskExecutor,
-    rpc::handlers,
+    rpc::{handlers, ratelimit::RateLimitLayer},
     txpool::IncomingTxHandler,
     LaunchContext,
 };
@@ -33,6 +33,9 @@ pub(crate) struct CupratedRpcHandler {
     ///
     /// This is not `pub` on purpose, as it should not be mutated after [`Self::new`].
     restricted: bool,
+
+    /// The rate limit of the connected client. `None` if it has none.
+    pub(super) rate_limit: Option<RateLimitLayer>,
 
     /// The active network.
     pub network: Network,
@@ -78,6 +81,7 @@ impl CupratedRpcHandler {
 
         Self {
             restricted,
+            rate_limit: None,
             network: launch_ctx.config.network,
             offline: launch_ctx.config.offline,
             tx_handler,
@@ -95,6 +99,12 @@ impl CupratedRpcHandler {
 impl RpcHandler for CupratedRpcHandler {
     fn is_restricted(&self) -> bool {
         self.restricted
+    }
+
+    fn is_over_limit(&self) -> bool {
+        self.rate_limit
+            .as_ref()
+            .is_some_and(RateLimitLayer::is_over_limit)
     }
 }
 
