@@ -77,7 +77,7 @@ toml_edit             = { workspace = true, features = ["parse", "display"] }
 tor-hsservice         = { workspace = true, optional = true }
 tor-persist           = { workspace = true, optional = true }
 tor-rtcompat          = { workspace = true, optional = true }
-tower                 = { workspace = true, features = ["limit"] }
+tower                 = { workspace = true, features = ["limit", "util"] }
 tower-http            = { workspace = true, features = ["limit", "timeout", "trace"] }
 tracing-appender      = { workspace = true }
 tracing-subscriber    = { workspace = true, features = ["std", "fmt", "default"] }
