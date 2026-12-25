@@ -21,9 +21,10 @@ env:
   # Build commands.
   CMD_DOC: cargo doc --all-features --no-deps
   CMD_CLIPPY: cargo clippy --all-features --all-targets -- -D warnings
-  CMD_NEXTEST: |
-    cargo nextest run --all-features --profile ci
-    cargo test --doc --all-features
+  # Keep this a single command: on Windows the default pwsh shell exits with the
+  # status of the last command only, so an earlier failing command is ignored.
+  CMD_NEXTEST: cargo nextest run --all-features --profile ci
+  CMD_DOCTEST: cargo test --doc --all-features
   CMD_BUILD: cargo build --all-features --all-targets
   CMD_HACK: cargo hack check --each-feature --no-dev-deps
 
@@ -164,6 +165,9 @@ jobs:
       - name: Test
         run: ${{ env.CMD_NEXTEST }}
 
+      - name: Doc tests
+        run: ${{ env.CMD_DOCTEST }}
+
       - name: Build
         run: ${{ env.CMD_BUILD }}
 
@@ -222,6 +226,9 @@ jobs:
 
       - name: Test
         run: ${{ env.CMD_NEXTEST }}
+
+      - name: Doc tests
+        run: ${{ env.CMD_DOCTEST }}
 
       - name: Build
         run: ${{ env.CMD_BUILD }}
@@ -298,6 +305,9 @@ jobs:
 
       - name: Test
         run: ${{ env.CMD_NEXTEST }}
+
+      - name: Doc tests
+        run: ${{ env.CMD_DOCTEST }}
 
       - name: Build
         run: ${{ env.CMD_BUILD }}
