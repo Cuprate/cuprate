@@ -140,7 +140,7 @@ where
     }
 
     /// Returns the number of items currently in the [`RollingMedian`].
-    pub fn window_len(&self) -> usize {
+    pub const fn window_len(&self) -> usize {
         self.window.len()
     }
 

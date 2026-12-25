@@ -287,7 +287,7 @@ impl HFVotes {
     }
 
     /// Returns the total amount of votes being tracked
-    pub fn total_votes(&self) -> usize {
+    pub const fn total_votes(&self) -> usize {
         self.vote_list.len()
     }
 

@@ -247,12 +247,8 @@ impl<Z: BorshNetworkZone> AddressBook<Z> {
         peer_list.retain_mut(|peer| {
             peer.adr.make_canonical();
 
-            if peer.adr.should_add_to_peer_list() {
-                !self.is_peer_banned(&peer.adr)
-            } else {
-                false
-            }
             // TODO: check rpc/ p2p ports not the same
+            peer.adr.should_add_to_peer_list() && !self.is_peer_banned(&peer.adr)
         });
 
         for peer in peer_list {

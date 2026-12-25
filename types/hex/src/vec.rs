@@ -6,6 +6,7 @@
 use std::{
     borrow::Borrow,
     ops::{Deref, DerefMut},
+    str::FromStr,
 };
 
 use hex::FromHexError;
@@ -123,9 +124,9 @@ impl TryFrom<String> for HexVec {
     }
 }
 
-impl TryFrom<&str> for HexVec {
-    type Error = FromHexError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for HexVec {
+    type Err = FromHexError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         hex::decode(value).map(Self)
     }
 }
