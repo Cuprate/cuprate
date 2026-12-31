@@ -2,7 +2,7 @@
 use std::{
     fmt,
     fs::read_to_string,
-    net::{IpAddr, TcpListener},
+    net::{IpAddr, Ipv6Addr, TcpListener},
     path::{Path, PathBuf},
     str::FromStr,
 };
@@ -479,7 +479,11 @@ impl Config {
             });
         }
 
-        if !self.offline && self.p2p.clear_net.enable_inbound_v6 {
+        // IPv6 inbound is optional, so don't fail the check if the host has no IPv6 support.
+        if !self.offline
+            && self.p2p.clear_net.enable_inbound_v6
+            && TcpListener::bind((Ipv6Addr::UNSPECIFIED, 0)).is_ok()
+        {
             let port = p2p_port(self.p2p.clear_net.p2p_port, self.network);
             let ip = self.p2p.clear_net.listen_on_v6;
 

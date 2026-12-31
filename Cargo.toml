@@ -196,6 +196,7 @@ rayon                 = { version = "1", default-features = false }
 safelog               = { version = "0.9", default-features = false }
 serde_json            = { version = "1", default-features = false }
 serde                 = { version = "1", default-features = false }
+socket2               = { version = "0.6", default-features = false }
 strum                 = { version = "0.28", default-features = false }
 sysinfo               = { version = "0.38.4", default-features = false }
 tapes                 = { git = "https://github.com/Cuprate/Tapes.git", rev = "04562f4" }

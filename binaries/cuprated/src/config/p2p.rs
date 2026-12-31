@@ -314,7 +314,7 @@ impl Default for ClearNetConfig {
             p2p_port: DefaultOrCustom::Default,
             enable_inbound: true,
             listen_on: Ipv4Addr::UNSPECIFIED,
-            enable_inbound_v6: false,
+            enable_inbound_v6: true,
             listen_on_v6: Ipv6Addr::UNSPECIFIED,
             proxy: ProxySettings::Disabled,
             seed_nodes: Vec::new(),

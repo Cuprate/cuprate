@@ -7,11 +7,11 @@ Depending on the network used, the 1st number of the port used will change:
 - Stagenet: `3` (e.g. `38080`)
 
 ### P2P
-`cuprated` can bind to a [IPv4](https://en.wikipedia.org/wiki/IPv4) or [IPv6](https://en.wikipedia.org/wiki/IPv6) address for P2P connections.
+`cuprated` can bind to an [IPv4](https://en.wikipedia.org/wiki/IPv4) and an [IPv6](https://en.wikipedia.org/wiki/IPv6) address for P2P connections.
 
-By default, this address is `0.0.0.0:18080`, which will bind to all available interfaces.
+By default, these addresses are `0.0.0.0:18080` and `[::]:18080`, which will bind to all available interfaces. If the IPv6 address can't be used, only IPv4 is used.
 
-See the [`listen_on` and `p2p_port` option in the config file](../config.md) to manually set this address.
+See the [`listen_on`, `listen_on_v6` and `p2p_port` options in the config file](../config.md) to manually set these addresses.
 
 Setting the port to `0` will disable incoming P2P connections.
 

@@ -1317,6 +1317,7 @@ dependencies = [
  "hex",
  "hex-literal 1.1.0",
  "rand 0.8.8",
+ "socket2",
  "thiserror 2.0.21",
  "tokio",
  "tokio-stream",
