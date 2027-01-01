@@ -113,22 +113,22 @@ impl super::BlockchainManager {
                 .top_hash
         {
             let block_hash = block.hash();
-            let (block_blob, res) = match self
-                .handle_incoming_alt_block(block, prepared_txs)
-                .await?
-            {
+            let block_blob = match self.handle_incoming_alt_block(block, prepared_txs).await? {
                 AddAltBlock::AlreadyCached | AddAltBlock::AlreadyInMainChain => {
                     return Ok(IncomingBlockOk::AlreadyHave);
                 }
-                AddAltBlock::NewlyCached(block_blob) => {
+                // Alt blocks are not relayed: at this point they have only passed
+                // `sanity_check_alt_block`, and monerod drops and scores peers that
+                // send it a block that fails full verification.
+                AddAltBlock::NewlyCached => {
                     info!(
                         alt_block = true,
                         hash = hex::encode(block_hash),
                         "Successfully added block"
                     );
-                    (block_blob, IncomingBlockOk::AddedToAltChain)
+                    return Ok(IncomingBlockOk::AddedToAltChain);
                 }
-                AddAltBlock::Reorged(block_blob) => (block_blob, IncomingBlockOk::AddedToMainChain),
+                AddAltBlock::Reorged(block_blob) => block_blob,
             };
 
             let chain_height = self
@@ -138,7 +138,7 @@ impl super::BlockchainManager {
 
             self.broadcast_block(block_blob, chain_height).await;
 
-            return Ok(res);
+            return Ok(IncomingBlockOk::AddedToMainChain);
         }
 
         let verified_block = verify_main_chain_block(
@@ -402,7 +402,7 @@ impl super::BlockchainManager {
                 }
                 // continue adding alt blocks.
                 Ok(
-                    AddAltBlock::NewlyCached(_)
+                    AddAltBlock::NewlyCached
                     | AddAltBlock::AlreadyCached
                     | AddAltBlock::AlreadyInMainChain,
                 ) => (),
@@ -453,8 +453,6 @@ impl super::BlockchainManager {
             sanity_check_alt_block(block, prepared_txs, self.blockchain_context_service.clone())
                 .await?;
 
-        let block_blob = Bytes::copy_from_slice(&alt_block_info.block_blob);
-
         // If this alt chain has more cumulative difficulty, reorg.
         if alt_block_info.cumulative_difficulty
             > self
@@ -462,6 +460,7 @@ impl super::BlockchainManager {
                 .blockchain_context()
                 .cumulative_difficulty
         {
+            let block_blob = Bytes::copy_from_slice(&alt_block_info.block_blob);
             self.try_do_reorg(alt_block_info)
                 .await
                 .map_err(BlockVerificationError::valid_pow)?;
@@ -476,7 +475,7 @@ impl super::BlockchainManager {
             .await
             .map_err(|e| BlockVerificationError::fatal(e.into()))?;
 
-        Ok(AddAltBlock::NewlyCached(block_blob))
+        Ok(AddAltBlock::NewlyCached)
     }
 
     /// Attempt a re-org with the given top block of the alt-chain.
@@ -801,8 +800,8 @@ enum AddAltBlock {
     AlreadyCached,
     /// The block already exists on the main chain.
     AlreadyInMainChain,
-    /// The alt-block was newly cached. Contains the block blob.
-    NewlyCached(Bytes),
+    /// The alt-block was newly cached.
+    NewlyCached,
     /// The chain was reorged. Contains the block blob.
     Reorged(Bytes),
 }
